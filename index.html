@@ -54,6 +54,18 @@
     .plan span { display: inline-block; white-space: nowrap; }
     .panel { margin-top: 24px; border: 1px solid var(--rule); border-radius: 7px; background: white; padding: 18px; }
     .panel > p { margin-top: .4rem; color: var(--muted); }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+    }
+    .steps li { border-top: 2px solid var(--blue); padding-top: 8px; }
+    .steps h3 { font-size: .94rem; }
+    .steps p { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+    .step-number { color: var(--blue); margin-right: .3rem; }
     .job-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 18px; align-items: start; margin-top: 14px; }
     .controls { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
     .control { display: grid; gap: 4px; }
@@ -87,6 +99,7 @@
     footer a + a { margin-left: .7rem; }
     @media (max-width: 880px) {
       .hero, .job-layout { grid-template-columns: minmax(0, 1fr); }
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hero { gap: 18px; }
       .details { margin-top: 0; }
       .queue-table { max-height: 260px; }
@@ -120,6 +133,28 @@
     </aside>
   </header>
   <noscript><p>This demo needs JavaScript to switch plans and open work orders. Read the <a href="https://github.com/rockyzl/civilian-fleet-inspection-triage/blob/main/REPORT.md">measured results</a> for the plan comparisons.</p></noscript>
+
+  <section class="panel" id="how-it-works" aria-labelledby="steps-heading">
+    <h2 id="steps-heading">How it works</h2>
+    <ol class="steps" role="list">
+      <li>
+        <h3><span class="step-number" aria-hidden="true">1.</span>Read the sensors</h3>
+        <p>Summarize each engine’s recent readings and how they changed before the inspection decision.</p>
+      </li>
+      <li>
+        <h3><span class="step-number" aria-hidden="true">2.</span>Estimate urgency</h3>
+        <p>Predict cycles remaining and estimate the chance that <span id="step-threshold">30</span> cycles or fewer are left.</p>
+      </li>
+      <li>
+        <h3><span class="step-number" aria-hidden="true">3.</span>Choose work orders</h3>
+        <p>Pick the list with the highest total predicted urgency that fits the hours, inspection slots, and spare stock.</p>
+      </li>
+      <li>
+        <h3><span class="step-number" aria-hidden="true">4.</span>Check the result</h3>
+        <p>Reveal the simulated outcomes after planning and compare how many urgent engines each method selected.</p>
+      </li>
+    </ol>
+  </section>
 
   <section class="panel" id="inspection-queue" aria-labelledby="queue-heading">
     <h2 id="queue-heading">Inspection work orders</h2>
@@ -217,6 +252,7 @@ const total = protocol.test_engines;
 const hours = protocol.simulated_inspection_hours;
 const urgent = protocol.holdout_urgent_engines;
 const threshold = protocol.urgency_cycles;
+get('step-threshold').textContent = threshold;
 get('scenario').textContent = 'A maintenance planner has ' + total + ' simulated engines to review, ' + hours +
   ' technician-hours and limited spares. The tool uses sensor readings to estimate urgency and picks inspections that fit both limits.';
 get('plan-visits').textContent = constrained_risk.inspection_count + '/' + total;
