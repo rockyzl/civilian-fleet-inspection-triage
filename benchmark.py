@@ -28,6 +28,8 @@ DATA = {
 SEED = 17
 URGENT = 30
 WINDOW = 12
+WALKTHROUGH_UNIT = 56
+WALKTHROUGH_SENSOR = "s4"
 SENSORS = [f"s{i}" for i in range(1, 22)]
 COLUMNS = ["unit", "cycle", "setting1", "setting2", "setting3", *SENSORS]
 
@@ -140,10 +142,49 @@ def run(path, out):
     for name, group in [("age_only", ["cycle"]), ("sensor_model", cols)]:
         fit = tr.loc[sparse, group]
         test_x = te[group]
-        life = regressor(fit, y[sparse]).predict(test_x).clip(min=0)
-        risk = classifier(fit, y[sparse]).predict_proba(test_x)[:, 1]
+        life_model = regressor(fit, y[sparse])
+        risk_model = classifier(fit, y[sparse])
+        life = life_model.predict(test_x).clip(min=0)
+        risk = risk_model.predict_proba(test_x)[:, 1]
         curves[name] = scores(truth, life, risk)
         predictions[name] = (life, risk)
+        if name == "sensor_model":
+            sensor_life_model, sensor_risk_model = life_model, risk_model
+
+    example_index = te.index[te["unit"].eq(WALKTHROUGH_UNIT)].item()
+    example = te.loc[example_index]
+    example_features = te.loc[[example_index], cols]
+    readings = test.loc[test["unit"].eq(WALKTHROUGH_UNIT)].tail(WINDOW)
+    training_example = train.loc[train["unit"].eq(1) & train["cycle"].eq(170)].iloc[0]
+    training_remaining = int(y.at[training_example.name])
+    example_life = float(sensor_life_model.predict(example_features)[0])
+    life_intercept = float(y.loc[sparse].mean())
+    walkthrough = {
+        "engine": f"FD001-{WALKTHROUGH_UNIT:03d}",
+        "window": {
+            "from_cycle": int(readings["cycle"].iloc[0]),
+            "through_cycle": int(readings["cycle"].iloc[-1]),
+            "sensor": WALKTHROUGH_SENSOR.upper(),
+            "first": round(float(readings[WALKTHROUGH_SENSOR].iloc[0]), 4),
+            "last": round(float(readings[WALKTHROUGH_SENSOR].iloc[-1]), 4),
+            "mean": round(float(example[f"{WALKTHROUGH_SENSOR}_mean"]), 4),
+            "change": round(float(example[f"{WALKTHROUGH_SENSOR}_change"]), 4),
+            "sensors_used": len(sensors),
+        },
+        "training_example": {
+            "engine": "Training engine 001",
+            "cycle": int(training_example["cycle"]),
+            "failure_cycle": int(training_example["cycle"]) + training_remaining,
+            "cycles_remaining": training_remaining,
+        },
+        "model_calculation": {
+            "regression_trees": sensor_life_model.n_iter_,
+            "regression_start": round(life_intercept, 8),
+            "regression_adjustment": round(example_life - life_intercept, 8),
+            "classification_trees": sensor_risk_model.n_iter_,
+            "classification_log_odds": round(float(sensor_risk_model.decision_function(example_features)[0]), 8),
+        },
+    }
 
     cluster_cols = [c for c in cols if c.endswith("_mean")]
     labels, cluster_scores = clustering(tr, te, cluster_cols)
@@ -179,6 +220,7 @@ def run(path, out):
         }
     write_json(out / "cases.json", {"schema": 1, "cases": cases})
     write_json(out / "truth.json", truth_map)
+    write_json(out / "walkthrough.json", walkthrough)
     write_json(out / "metrics.json", {
         "protocol": {
             "subset": "FD001", "train_engines": 100, "test_engines": 100,

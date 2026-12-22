@@ -9,6 +9,7 @@ def main():
         "metrics": json.loads((results / "metrics.json").read_text()),
         "cases": json.loads((results / "cases.json").read_text())["cases"],
         "truth": json.loads((results / "truth.json").read_text()),
+        "walkthrough": json.loads((results / "walkthrough.json").read_text()),
     }
     services = results / "integration.json"
     payload["services"] = json.loads(services.read_text()) if services.exists() else {}

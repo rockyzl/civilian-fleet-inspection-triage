@@ -57,15 +57,46 @@
     .steps {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
+      gap: 22px;
       list-style: none;
       margin: 12px 0 0;
       padding: 0;
     }
-    .steps li { border-top: 2px solid var(--blue); padding-top: 8px; }
+    .steps li {
+      position: relative;
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--blue);
+      border-radius: 5px;
+      background: #f8fbfe;
+    }
+    .steps li + li::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 24px;
+      width: 7px;
+      height: 7px;
+      border-top: 2px solid var(--blue);
+      border-right: 2px solid var(--blue);
+      transform: rotate(45deg);
+    }
     .steps h3 { font-size: .94rem; }
     .steps p { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+    .steps .example {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
     .step-number { color: var(--blue); margin-right: .3rem; }
+    .model-method { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 5px; }
+    .model-method summary { cursor: pointer; color: var(--blue); font-weight: 650; }
+    .model-method p { margin-top: 6px; font-size: .88rem; max-width: 94ch; }
+    .model-method ul { margin: 7px 0 0; padding-left: 1.3rem; font-size: .88rem; }
+    .model-method li + li { margin-top: 5px; }
     .job-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 18px; align-items: start; margin-top: 14px; }
     .controls { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
     .control { display: grid; gap: 4px; }
@@ -99,7 +130,8 @@
     footer a + a { margin-left: .7rem; }
     @media (max-width: 880px) {
       .hero, .job-layout { grid-template-columns: minmax(0, 1fr); }
-      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .steps li + li::before { left: 22px; top: -16px; transform: rotate(135deg); }
       .hero { gap: 18px; }
       .details { margin-top: 0; }
       .queue-table { max-height: 260px; }
@@ -136,24 +168,38 @@
 
   <section class="panel" id="how-it-works" aria-labelledby="steps-heading">
     <h2 id="steps-heading">How it works</h2>
+    <p id="walkthrough-title">Follow one simulated engine through the four steps.</p>
     <ol class="steps" role="list">
       <li>
         <h3><span class="step-number" aria-hidden="true">1.</span>Read the sensors</h3>
-        <p>Summarize each engine’s recent readings and how they changed before the inspection decision.</p>
+        <p>Use the engine’s age and each sensor’s recent average and change.</p>
+        <p class="example" id="example-input"></p>
       </li>
       <li>
         <h3><span class="step-number" aria-hidden="true">2.</span>Estimate urgency</h3>
-        <p>Predict cycles remaining and estimate the chance that <span id="step-threshold">30</span> cycles or fewer are left.</p>
+        <p>Run two models on those same inputs.</p>
+        <p class="example" id="example-prediction"></p>
       </li>
       <li>
         <h3><span class="step-number" aria-hidden="true">3.</span>Choose work orders</h3>
-        <p>Pick the list with the highest total predicted urgency that fits the hours, inspection slots, and spare stock.</p>
+        <p>Use predicted urgency to pick a list within the labor, inspection, and parts limits.</p>
+        <p class="example" id="example-plan"></p>
       </li>
       <li>
         <h3><span class="step-number" aria-hidden="true">4.</span>Check the result</h3>
-        <p>Reveal the simulated outcomes after planning and compare how many urgent engines each method selected.</p>
+        <p>Reveal the simulated outcome once the plan is set.</p>
+        <p class="example" id="example-outcome"></p>
       </li>
     </ol>
+    <details class="model-method" id="model-method">
+      <summary>How do the two models make their predictions?</summary>
+      <p id="training-label"></p>
+      <p id="model-inputs"></p>
+      <ul>
+        <li id="regression-method"></li>
+        <li id="classification-method"></li>
+      </ul>
+    </details>
   </section>
 
   <section class="panel" id="inspection-queue" aria-labelledby="queue-heading">
@@ -252,7 +298,40 @@ const total = protocol.test_engines;
 const hours = protocol.simulated_inspection_hours;
 const urgent = protocol.holdout_urgent_engines;
 const threshold = protocol.urgency_cycles;
-get('step-threshold').textContent = threshold;
+const walkthrough = data.walkthrough;
+const caseExample = data.cases.find(c => c.engine === walkthrough.engine);
+const {window: readings, training_example: training, model_calculation: calculation} = walkthrough;
+const outcome = data.truth[caseExample.engine];
+const signed = (value, places) => (value < 0 ? '−' : '+') + Math.abs(value).toFixed(places);
+const probability = (caseExample.risk * 100).toFixed(2) + '%';
+get('walkthrough-title').textContent = 'Follow ' + caseExample.engine + ' (' + caseExample.work_order + ') from observed readings to an inspection decision.';
+get('example-input').textContent = 'Cycles ' + readings.from_cycle + '–' + readings.through_cycle + '. ' +
+  readings.sensor + ' went from ' + readings.first.toFixed(2) + ' to ' + readings.last.toFixed(2) +
+  '. Average ' + readings.mean.toFixed(2) + ', change ' + signed(readings.change, 2) + '.';
+get('example-prediction').textContent = caseExample.predicted_rul.toFixed(1) + ' cycles left. ' +
+  probability + ' predicted chance of ' + threshold + ' cycles or fewer.';
+const resources = caseExample.hours + ' technician-hours and one ' + caseExample.part + ' spare';
+get('example-plan').textContent = constrained_risk.engines.includes(caseExample.engine)
+  ? 'The optimized plan includes ' + caseExample.work_order + ' and sets aside ' + resources + '.'
+  : 'The optimized plan leaves ' + caseExample.work_order + ' off the list. Assigning it would take ' + resources + '.';
+const urgency = outcome <= threshold ? 'counted as urgent' : 'fell outside the urgency threshold';
+get('example-outcome').textContent = outcome + ' cycles actually remained in the test case. It ' + urgency + ', and the point estimate was off by ' +
+  Math.abs(outcome - caseExample.predicted_rul).toFixed(1) + ' cycles.';
+get('training-label').textContent = 'Training used ' + protocol.train_fit_rows.toLocaleString('en') +
+  ' snapshots from ' + protocol.train_engines + ' different simulated engines. ' + training.engine +
+  ' failed at cycle ' + training.failure_cycle + ', so its snapshot at cycle ' + training.cycle +
+  ' has a label of ' + training.cycles_remaining + ' cycles remaining. For classification, that same label counts as urgent because it is at or below ' + threshold + '.';
+get('model-inputs').textContent = 'Both models use engine age, a recent mean, and a recent change for each of ' +
+  readings.sensors_used + ' sensors. The two models learn separate targets from the training labels.';
+get('regression-method').append(element('strong', 'Cycles remaining. '),
+  'The regression model starts at ' + calculation.regression_start.toFixed(3) +
+  ' cycles and applies ' + calculation.regression_trees + ' learned tree adjustments. For this engine the adjustments total ' +
+  signed(calculation.regression_adjustment, 3) + ' cycles, giving about ' + caseExample.predicted_rul.toFixed(1) + '.');
+get('classification-method').append(element('strong', 'Chance of ' + threshold + ' cycles or fewer. '),
+  'A separate set of ' + calculation.classification_trees + ' trees produces a score of ' +
+  calculation.classification_log_odds.toFixed(3) +
+  '. The classifier converts that score to a probability using 1 / (1 + exp(−score)), giving ' + probability +
+  ' for this simulated case.');
 get('scenario').textContent = 'A maintenance planner has ' + total + ' simulated engines to review, ' + hours +
   ' technician-hours and limited spares. The tool uses sensor readings to estimate urgency and picks inspections that fit both limits.';
 get('plan-visits').textContent = constrained_risk.inspection_count + '/' + total;

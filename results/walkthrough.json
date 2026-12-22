@@ -1,0 +1,26 @@
+{
+  "engine": "FD001-056",
+  "model_calculation": {
+    "classification_log_odds": 8.16600244,
+    "classification_trees": 140,
+    "regression_adjustment": -96.72521467,
+    "regression_start": 104.88205621,
+    "regression_trees": 180
+  },
+  "training_example": {
+    "cycle": 170,
+    "cycles_remaining": 22,
+    "engine": "Training engine 001",
+    "failure_cycle": 192
+  },
+  "window": {
+    "change": -4.66,
+    "first": 1421.51,
+    "from_cycle": 125,
+    "last": 1416.85,
+    "mean": 1422.0,
+    "sensor": "S4",
+    "sensors_used": 15,
+    "through_cycle": 136
+  }
+}
