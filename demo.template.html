@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civilian Fleet Inspection Triage</title>
+<style>
+  :root{font:16px/1.5 system-ui,sans-serif;color:#102623;background:#f4f6f2}
+  body{margin:0} main{max-width:1080px;margin:auto;padding:36px 20px 50px}
+  header{border-bottom:1px solid #c0cdc4;padding-bottom:18px}
+  h1{font-size:clamp(1.7rem,5vw,3rem);letter-spacing:-.045em;margin:0 0 6px}
+  h2{font-size:1.2rem;margin:0 0 12px} p{margin:0.35rem 0;color:#3b5148}
+  section{background:white;border:1px solid #ccd8cf;border-radius:8px;padding:18px;margin-top:16px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  label{font-weight:600} select,input{font:inherit;padding:7px 10px;border:1px solid #758d80;border-radius:4px;color:inherit;background:#fff}
+  button{font:inherit;background:transparent;color:#0a5348;border:0;text-decoration:underline;cursor:pointer}
+  a{color:#0a5348} :focus-visible{outline:3px solid #157f6f;outline-offset:2px}
+  .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .scroller{overflow:auto} table{width:100%;border-collapse:collapse}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #e1ebe4;white-space:nowrap}
+  th{font-size:0.83rem;color:#3c554d;background:#f2f7f3}
+  small{color:#395048} .detail{background:#e9f5ef;border-left:3px solid #157f6f;padding:10px 14px;margin-top:12px}
+  details{margin-top:14px} summary{cursor:pointer;font-weight:650;color:#0a5348}
+  ol{padding-left:1.35rem;margin:.55rem 0 0} li+li{margin-top:.28rem}
+  @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}main{padding-top:20px}}
+</style>
+<main>
+<header>
+  <h1>Civilian Fleet Inspection Triage</h1>
+  <p>Which simulated engines should a planner inspect with 56 hours and a limited stock of spares?</p>
+  <details open>
+    <summary>How to read the demo</summary>
+    <ol>
+      <li>Start with <strong>Urgent found</strong>. It counts how many of the 25 truly urgent test cases each inspection policy selected under the same limits.</li>
+      <li>Switch <strong>Policy</strong> below to see which work orders each policy selected. Risk estimates whether an engine has 30 simulation cycles or fewer remaining.</li>
+      <li>Open a work order to see the held-out outcome, which was revealed after the queue was selected, alongside the simulated part and supplier.</li>
+    </ol>
+  </details>
+</header>
+<div class="grid">
+  <section>
+    <h2>Prediction on 100 unseen engines</h2>
+    <div class="scroller"><table aria-label="Prediction metrics"><thead><tr><th>Model</th><th>RUL MAE</th><th>Urgent AP</th><th>Brier</th></tr></thead><tbody id="model-rows"></tbody></table></div>
+    <p><small>Urgent means remaining life of 30 recorded simulation cycles or less. AP is average precision.</small></p>
+  </section>
+  <section>
+    <h2>Inspection policies</h2>
+    <div class="scroller"><table aria-label="Policy metrics"><thead><tr><th>Policy</th><th>Urgent found</th><th>Visits</th><th>Hours</th></tr></thead><tbody id="policy-rows"></tbody></table></div>
+    <p><small>Constraints use simulated labor and part limits. Urgency is scored with hidden benchmark labels after queue selection.</small></p>
+  </section>
+</div>
+<section>
+  <h2>Inspection queue</h2>
+  <div class="controls">
+    <label for="policy">Policy</label>
+    <select id="policy"><option value="constrained_risk">Constrained risk</option><option value="risk_rank">Risk rank</option><option value="oldest_first">Oldest first</option><option value="all">All cases</option></select>
+    <label for="find">Find a case</label>
+    <input id="find" type="search" placeholder="e.g. WO-020 or P-A" autocomplete="off">
+  </div>
+  <div class="scroller"><table aria-label="Selected simulated cases"><thead><tr><th>Work order</th><th>Engine</th><th>Risk</th><th>Predicted cycles left</th><th>Part</th><th>Hours</th></tr></thead><tbody id="queue"></tbody></table></div>
+  <p id="count" aria-live="polite"></p>
+  <p id="case-detail" class="detail" aria-live="polite">Select a work order to inspect its simulated evidence.</p>
+</section>
+<section>
+  <h2>Service verification</h2><p id="service-checks"></p>
+  <p><small>This page replays frozen results. The underlying benchmark and service integration can be rerun from the project.</small></p>
+</section>
+</main>
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+const data = JSON.parse(document.querySelector('#payload').textContent);
+const policyNames = {oldest_first:'Oldest first', risk_rank:'Risk rank', constrained_risk:'Constrained risk'};
+const modelNames = {age_only:'Age only', sensor_model:'Sensor model'};
+const supplier = {'P-A':'SUP-01','P-B':'SUP-02','P-C':'SUP-03'};
+function row(values) {
+  const tr = document.createElement('tr');
+  for (const value of values) {
+    const td = document.createElement('td');
+    if (value instanceof HTMLElement) td.append(value);
+    else td.textContent = value;
+    tr.append(td);
+  }
+  return tr;
+}
+for (const [key, m] of Object.entries(data.metrics.models)) {
+  document.querySelector('#model-rows').append(row([modelNames[key],m.mae_cycles.toFixed(2),m.average_precision.toFixed(3),m.brier.toFixed(3)]));
+}
+for (const key of ['oldest_first','risk_rank','constrained_risk']) {
+  const p = data.metrics.plans[key];
+  document.querySelector('#policy-rows').append(row([policyNames[key],p.observed_urgent_captured+' / '+data.metrics.protocol.holdout_urgent_engines,p.inspection_count,p.inspection_hours]));
+}
+function update() {
+  const policy = document.querySelector('#policy').value;
+  const search = document.querySelector('#find').value.trim().toLowerCase();
+  const allowed = new Set(policy === 'all' ? data.cases.map(c=>c.engine) : data.metrics.plans[policy].engines);
+  const cases = data.cases.filter(c=>allowed.has(c.engine) && (c.work_order+' '+c.engine+' '+c.part).toLowerCase().includes(search));
+  cases.sort((a,b)=>b.risk-a.risk || a.work_order.localeCompare(b.work_order));
+  const queue = document.querySelector('#queue');
+  queue.replaceChildren();
+  for (const c of cases) {
+    const b = document.createElement('button');
+    b.textContent = c.work_order;
+    b.addEventListener('click',()=>{
+      document.querySelector('#case-detail').textContent = c.work_order+' · '+c.engine+' · '+c.part+' · '+supplier[c.part]+' · held-out outcome '+data.truth[c.engine]+' cycles remaining. '+c.note;
+    });
+    queue.append(row([b,c.engine,(100*c.risk).toFixed(1)+'%',c.predicted_rul.toFixed(1),c.part,c.hours]));
+  }
+  document.querySelector('#count').textContent = cases.length+' of '+allowed.size+' cases shown';
+  document.querySelector('#case-detail').textContent = cases.length ? 'Select a work order to inspect its simulated evidence.' : 'No cases match this filter.';
+}
+document.querySelector('#policy').addEventListener('change',update);
+document.querySelector('#find').addEventListener('input',update);
+update();
+const services = data.services;
+document.querySelector('#service-checks').textContent = services.postgresql
+  ? ['Lambda Runtime Interface Emulator and Moto S3 replay',services.postgresql.unique_cases_after_replay+' unique PostgreSQL cases',services.neo4j.verified_unique_paths_after_replay+' Neo4j paths',services.opensearch.checks.length+' OpenSearch checks'].join(' · ')
+  : 'The model and planner results are available. The full service run has no recorded result.';
+</script>
+</html>

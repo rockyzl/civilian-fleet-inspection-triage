@@ -1,0 +1,34 @@
+# Civilian Fleet Inspection Triage · measured results
+
+## What was reproduced
+
+The prototype combines an equipment-health snapshot with a simulated enterprise work queue. A planner ranks inspection candidates, checks a finite labor budget and part availability, and can trace work orders to part and supplier records. The cases are NASA simulation outputs; priority, part codes, supplier links and planning budgets are demonstration data.
+
+NASA C-MAPSS FD001 contains 100 training engines and 100 separate test engines. The model used 4,163 observed training snapshots. The same official test engines were scored once at their final observed cycle with the published RUL labels. Batches are repeatable from the hashed input files. A second run reproduced all three benchmark JSON files byte for byte. No test labels enter model inference or the planning case batch.
+
+## Prediction
+
+| Model | Mean absolute error in cycles | RMSE in cycles | Urgent average precision | Brier score |
+| --- | ---: | ---: | ---: | ---: |
+| Cycle age only | 31.10 | 38.39 | 0.591 | 0.147 |
+| Causal trailing sensor features and age | 20.92 | 28.26 | 0.925 | 0.083 |
+
+Urgent means 30 or fewer simulation cycles remaining. Twenty-five of the 100 held-out engines met the threshold. RUL targets were used uncapped. Gradient-boosted regression and classification use the same selected training rows for both feature sets. The three unsupervised profiles had 45, 26 and 29 cases. The silhouette score was 0.353 and median adjusted Rand agreement under train-engine bootstrap resampling was 0.724. The plots and scores describe one simulated operating condition and one fault mode.
+
+## Does better prediction improve the queue?
+
+All policies face the same cap on visits, total inspection hours and each part type. The optimization maximizes modeled urgency across selected cases. Actual urgent cases captured are measured with the withheld outcomes only after the queue is chosen.
+
+| Simulated hour budget | Oldest first | Risk-ranked greedy | Constrained risk optimization |
+| ---: | ---: | ---: | ---: |
+| 40 | 6 / 25 | 10 / 25 | 11 / 25 |
+| 56 | 8 / 25 | 13 / 25 | 14 / 25 |
+| 72 | 11 / 25 | 17 / 25 | 17 / 25 |
+
+At 56 hours the optimizer scheduled 15 inspections and captured 14 urgent cases. A retrospective perfect-information bound under those same constraints was 16. Risk ranking alone found 13 at that budget and tied the optimizer at 72 hours. The incremental gain from optimization is small in this simulation. These results depend on the synthetic resource mix. They establish no avoided failures, downtime savings or real maintenance outcomes.
+
+## Service validation
+
+See [the integration check record](results/integration.json) for the two-invocation replay, the single output object, replayed PostgreSQL rows, traced Neo4j paths, and OpenSearch exact and filtered retrieval checks. The data engines ran locally. The AWS function used the Runtime Interface Emulator and Moto for S3. The project includes no managed AWS deployment or live SAP HANA or Elasticsearch test.
+
+Method and replay instructions are in the [README](README.md). See the [NASA dataset description](https://catalog.data.gov/dataset/cmapss-jet-engine-simulated-data) for the original FD001 design and [raw metrics](results/metrics.json) for exact results.

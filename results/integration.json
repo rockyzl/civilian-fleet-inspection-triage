@@ -1,0 +1,57 @@
+{
+  "integration_wall_seconds": 4.66,
+  "lambda_rie_and_moto_s3": {
+    "input_sha256": "70f0b6a3af4632bb91d1a03d6a1041d3d413806acd944c8af4daf0bceaec85f9",
+    "invocations": 2,
+    "output_objects": 1
+  },
+  "neo4j": {
+    "example": {
+      "engine": "FD001-001",
+      "part": "P-C",
+      "supplier": "SUP-03",
+      "work_order": "WO-001"
+    },
+    "verified_unique_paths_after_replay": 100,
+    "version": "Neo4j/5.26.21"
+  },
+  "opensearch": {
+    "checks": [
+      {
+        "exact_lookup": "WO-001",
+        "matched": "FD001-001"
+      },
+      {
+        "exact_lookup": "WO-033",
+        "matched": "FD001-033"
+      },
+      {
+        "exact_lookup": "WO-078",
+        "matched": "FD001-078"
+      },
+      {
+        "highest_risk_work_order": "WO-049",
+        "hits": 29,
+        "text_and_part_filter": "P-A"
+      },
+      {
+        "highest_risk_work_order": "WO-056",
+        "hits": 33,
+        "text_and_part_filter": "P-B"
+      },
+      {
+        "highest_risk_work_order": "WO-076",
+        "hits": 38,
+        "text_and_part_filter": "P-C"
+      }
+    ],
+    "unique_documents_after_replay": 100,
+    "version": "2.19.4"
+  },
+  "postgresql": {
+    "planned_hours": 56,
+    "planned_visits": 15,
+    "unique_cases_after_replay": 100,
+    "version": "16.2"
+  }
+}

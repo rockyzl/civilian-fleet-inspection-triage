@@ -1,0 +1,187 @@
+{
+  "clusters": {
+    "alternate_seed_ari": 1.0,
+    "counts": [
+      45,
+      26,
+      29
+    ],
+    "engine_bootstrap_median_ari": 0.7243,
+    "holdout_silhouette": 0.3533
+  },
+  "labor_sensitivity": {
+    "40": {
+      "constrained_risk": {
+        "captured": 11,
+        "hours": 40,
+        "visits": 12
+      },
+      "oldest_first": {
+        "captured": 6,
+        "hours": 40,
+        "visits": 10
+      },
+      "risk_rank": {
+        "captured": 10,
+        "hours": 40,
+        "visits": 10
+      }
+    },
+    "56": {
+      "constrained_risk": {
+        "captured": 14,
+        "hours": 56,
+        "visits": 15
+      },
+      "oldest_first": {
+        "captured": 8,
+        "hours": 55,
+        "visits": 14
+      },
+      "risk_rank": {
+        "captured": 13,
+        "hours": 56,
+        "visits": 13
+      }
+    },
+    "72": {
+      "constrained_risk": {
+        "captured": 17,
+        "hours": 72,
+        "visits": 18
+      },
+      "oldest_first": {
+        "captured": 11,
+        "hours": 72,
+        "visits": 19
+      },
+      "risk_rank": {
+        "captured": 17,
+        "hours": 72,
+        "visits": 18
+      }
+    }
+  },
+  "models": {
+    "age_only": {
+      "average_precision": 0.59112,
+      "brier": 0.1468,
+      "mae_cycles": 31.0967,
+      "rmse_cycles": 38.3928,
+      "roc_auc": 0.81253
+    },
+    "sensor_model": {
+      "average_precision": 0.92472,
+      "brier": 0.08321,
+      "mae_cycles": 20.9197,
+      "rmse_cycles": 28.2581,
+      "roc_auc": 0.9744
+    }
+  },
+  "oracle_feasible_urgent_bound": 16,
+  "plans": {
+    "constrained_risk": {
+      "engines": [
+        "FD001-020",
+        "FD001-024",
+        "FD001-031",
+        "FD001-034",
+        "FD001-035",
+        "FD001-036",
+        "FD001-040",
+        "FD001-042",
+        "FD001-056",
+        "FD001-066",
+        "FD001-076",
+        "FD001-081",
+        "FD001-082",
+        "FD001-091",
+        "FD001-092"
+      ],
+      "expected_urgent_cases": 14.396641,
+      "inspection_count": 15,
+      "inspection_hours": 56,
+      "observed_urgent_captured": 14,
+      "parts_used": {
+        "P-A": 7,
+        "P-B": 6,
+        "P-C": 2
+      }
+    },
+    "oldest_first": {
+      "engines": [
+        "FD001-049",
+        "FD001-093",
+        "FD001-091",
+        "FD001-062",
+        "FD001-012",
+        "FD001-081",
+        "FD001-076",
+        "FD001-034",
+        "FD001-035",
+        "FD001-100",
+        "FD001-031",
+        "FD001-013",
+        "FD001-010",
+        "FD001-024"
+      ],
+      "expected_urgent_cases": 8.942736,
+      "inspection_count": 14,
+      "inspection_hours": 55,
+      "observed_urgent_captured": 8,
+      "parts_used": {
+        "P-A": 6,
+        "P-B": 5,
+        "P-C": 3
+      }
+    },
+    "risk_rank": {
+      "engines": [
+        "FD001-056",
+        "FD001-076",
+        "FD001-034",
+        "FD001-035",
+        "FD001-082",
+        "FD001-068",
+        "FD001-031",
+        "FD001-081",
+        "FD001-049",
+        "FD001-066",
+        "FD001-092",
+        "FD001-100",
+        "FD001-024"
+      ],
+      "expected_urgent_cases": 12.946217,
+      "inspection_count": 13,
+      "inspection_hours": 56,
+      "observed_urgent_captured": 13,
+      "parts_used": {
+        "P-A": 5,
+        "P-B": 6,
+        "P-C": 2
+      }
+    }
+  },
+  "protocol": {
+    "holdout_urgent_engines": 25,
+    "input_members_sha256": {
+      "RUL": "a19c8ec94931949d0485bdc35118206e9c81c4547b422efb9cf86f4ceddbceca",
+      "test": "3cda7109ce17bafb5443f2ac926cfcf88154b941b8c4cf95eb55d1ddd6f52851",
+      "train": "963b5e22825b34d8b21c69e1aeb4af3e647050eb672ee8834ba4b5d91d2de0f8"
+    },
+    "simulated_inspection_hours": 56,
+    "simulated_max_visits": 24,
+    "simulated_part_caps": {
+      "P-A": 9,
+      "P-B": 8,
+      "P-C": 7
+    },
+    "subset": "FD001",
+    "test_engines": 100,
+    "test_sensor_rows": 13096,
+    "train_engines": 100,
+    "train_fit_rows": 4163,
+    "train_sensor_rows": 20631,
+    "urgency_cycles": 30
+  }
+}
