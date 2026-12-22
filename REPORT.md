@@ -27,6 +27,20 @@ All policies face the same cap on visits, total inspection hours and each part t
 
 At 56 hours the optimizer scheduled 15 inspections and captured 14 urgent cases. A retrospective perfect-information bound under those same constraints was 16. Risk ranking alone found 13 at that budget and tied the optimizer at 72 hours. The incremental gain from optimization is small in this simulation. These results depend on the synthetic resource mix. They establish no avoided failures, downtime savings or real maintenance outcomes.
 
+## Which model should a planner use?
+
+Each row uses the same 100 test engines. Two models per row predict remaining cycles and the probability of 30 or fewer cycles left. Only the second prediction enters the binary integer program. It selects a subset of orders that maximizes the sum of estimated urgency probabilities within the available hours, slots and part stocks.
+
+| Model family | Remaining-life MAE in cycles ↓ | Urgency average precision ↑ | Brier score ↓ | Urgent cases selected in 56 hours ↑ |
+| --- | ---: | ---: | ---: | ---: |
+| Histogram gradient boosting | 20.92 | 0.9247 | 0.0832 | 14 / 25 |
+| Random Forest | 18.94 | 0.9152 | 0.0624 | 14 / 25 |
+| XGBoost | 20.33 | 0.9284 | 0.0770 | 13 / 25 |
+
+Random Forest produced the smallest remaining-life error. XGBoost ranked urgent engines highest on average, yet its list included one fewer urgent case than the original model’s list. Two orders changed in each direction. Under XGBoost, WO-077 and WO-100 had a higher combined estimated risk than WO-040 and WO-056. Both pairs required nine hours. The withheld outcomes were 34 and 20 cycles for the incoming pair, versus 28 and 15 for the outgoing pair. That left only one urgent case in the incoming pair.
+
+The models were compared on a single split. The results support a decision about this simulation only. See the [engine predictions](results/model-comparison/predictions.csv) and [model comparisons](results/model-comparison/comparison.json) for the full results.
+
 ## Service validation
 
 See [the integration check record](results/integration.json) for the two-invocation replay, the single output object, replayed PostgreSQL rows, traced Neo4j paths, and OpenSearch exact and filtered retrieval checks. The data engines ran locally. The AWS function used the Runtime Interface Emulator and Moto for S3. The project includes no managed AWS deployment or live SAP HANA or Elasticsearch test.

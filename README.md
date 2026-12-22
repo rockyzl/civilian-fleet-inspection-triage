@@ -2,9 +2,9 @@
 
 **Which engines should a maintenance planner inspect first?** In this simulation, there are 100 engines to review, 56 technician-hours, and a limited stock of spare parts. The tool uses engine sensor readings to estimate urgency and recommends a feasible list of work orders. The recommended plan selects 15 inspections and shows which part, supplier, and labor hours each inspection requires.
 
-Start by opening a work order in the Demo. Then compare its queue with the queues produced by sorting by engine age or predicted risk.
+Follow engine FD001-056 from sensor readings to a work order. Expand the explanations to see where the training labels come from, how a classifier estimates risk, and why the highest-risk job can be left out. Then compare the lists under the same labor and parts limits.
 
-[Open the interactive demo](https://rockyzl.github.io/civilian-fleet-inspection-triage/) · [Detailed walkthrough in English](https://rockyzl.github.io/civilian-fleet-inspection-triage/#walkthrough-lessons) · [中文讲解](https://rockyzl.github.io/civilian-fleet-inspection-triage/?lang=zh#walkthrough-lessons)
+[Open the interactive demo](https://rockyzl.github.io/civilian-fleet-inspection-triage/) · [Step-by-step walkthrough](https://rockyzl.github.io/civilian-fleet-inspection-triage/#walkthrough-lessons) · [Industry context and limits](https://rockyzl.github.io/civilian-fleet-inspection-triage/#practice-method)
 
 On 100 NASA C-MAPSS FD001 test engines, trailing sensor features reduced remaining-life mean absolute error from 31.10 to 20.92 simulation cycles versus cycle age alone. With a 56-hour planning budget, three policies captured 8, 13 and 14 of 25 urgent cases. The repository includes the case-level data needed to replay those comparisons.
 

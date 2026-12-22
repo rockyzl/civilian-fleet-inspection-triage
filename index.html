@@ -100,8 +100,18 @@
     .lesson-panel { margin-top: 16px; }
     .lesson-panel > header { display: flex; gap: 8px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
     .lesson-panel > header h3 { font-size: 1.06rem; }
-    .lesson-picker { display: flex; align-items: center; gap: 6px; }
-    .lesson-picker select { min-height: 31px; font-size: .86rem; padding-block: 4px; }
+    .read-more { display: inline-block; margin: 12px 15px 0 0; font-weight: 600; }
+    .lesson-panel, #how-it-works, #inspection-queue { scroll-margin-top: 14px; }
+    .model-method .compare { max-width: 98ch; }
+    .model-method .compare th, .model-method .compare td { white-space: normal; }
+    .model-method .compare td { font-size: .89rem; }
+    .model-method .compare td:not(:first-child) { text-align: center; }
+    .model-method .compare th:not(:first-child) { text-align: center; }
+    .model-method .compare th { vertical-align: bottom; }
+    .model-method .compare th, .model-method .compare td { padding: 6px; }
+    @media (max-width: 560px) {
+      .model-method .compare { min-width: 460px; }
+    }
     .lesson-panel .model-method { margin-top: 8px; }
     .model-method h4 { margin: 12px 0 4px; font-size: .93rem; }
     .model-method .table-wrap { margin-top: 8px; }
@@ -167,7 +177,8 @@
       <p class="context">Civilian Fleet Inspection Triage · simulated case study</p>
       <h1>Decide which engines to inspect first</h1>
       <p class="lead" id="scenario">A maintenance planner has more engines to review than the team has time and spares for. This tool uses sensor readings to propose work orders that fit those limits.</p>
-      <a class="action" href="#inspection-queue">Explore the proposed work orders</a>
+      <a class="action" href="#how-it-works">Follow one engine</a>
+      <a class="read-more" href="#inspection-queue">Compare work orders</a>
     </div>
     <aside class="plan" aria-labelledby="plan-heading">
       <h2 id="plan-heading">Proposed inspection list</h2>
@@ -182,7 +193,7 @@
   <noscript><p>This demo needs JavaScript to switch plans and open work orders. Read the <a href="https://github.com/rockyzl/civilian-fleet-inspection-triage/blob/main/REPORT.md">measured results</a> for the plan comparisons.</p></noscript>
 
   <section class="panel" id="how-it-works" aria-labelledby="steps-heading">
-    <h2 id="steps-heading">How it works</h2>
+    <h2 id="steps-heading">How an engine gets on the inspection list</h2>
     <p id="walkthrough-title">Follow one simulated engine through the four steps.</p>
     <ol class="steps" role="list">
       <li>
@@ -192,12 +203,12 @@
       </li>
       <li>
         <h3><span class="step-number" aria-hidden="true">2.</span>Estimate urgency</h3>
-        <p>Run two models on those same inputs.</p>
+        <p>One model estimates remaining life. A second estimates the chance of reaching failure within 30 cycles.</p>
         <p class="example" id="example-prediction"></p>
       </li>
       <li>
         <h3><span class="step-number" aria-hidden="true">3.</span>Choose work orders</h3>
-        <p>Use predicted urgency to pick a list within the labor, inspection, and parts limits.</p>
+        <p>The planner selects the mix of jobs with the most expected urgent cases within the hours and parts available.</p>
         <p class="example" id="example-plan"></p>
       </li>
       <li>
@@ -209,20 +220,19 @@
     <section class="lesson-panel" id="walkthrough-lessons" aria-labelledby="lesson-heading">
       <header>
         <h3 id="lesson-heading">Detailed walkthrough</h3>
-        <div class="lesson-picker">
-          <label for="lesson-language">Explanation language / 讲解语言</label>
-          <select id="lesson-language"><option value="en">English</option><option value="zh">中文</option></select>
-        </div>
+        <button type="button" id="toggle-lessons">Expand all explanations</button>
       </header>
       <details class="model-method" id="truth-method">
         <summary id="truth-summary">How does the model get its training answers?</summary>
         <p id="training-label"></p>
         <p id="ground-truth-method"></p>
         <p id="model-inputs"></p>
+        <p id="regression-example" class="calculation"></p>
       </details>
       <details class="model-method" id="model-method">
         <summary id="model-summary">How do the trees turn sensor readings into 99.97%?</summary>
         <p id="classification-method"></p>
+        <p id="classification-start"></p>
         <h4 id="tree-heading"></h4>
         <p id="tree-path"></p>
         <p id="leaf-explanation"></p>
@@ -242,18 +252,29 @@
         </div>
         <p id="ranking-example"></p>
         <p id="optimization-example"></p>
-        <p id="actual-plan-example"></p>
+        <p id="actual-plan-example" class="calculation"></p>
+        <p id="actual-plan-limits"></p>
+        <p>Each work order gets a yes or no. A binary integer program maximizes the sum of predicted probabilities across the selected jobs. The table below sorts the chosen list for display. A dispatcher would still need to assign technicians and time slots.</p>
       </details>
       <details class="model-method" id="comparison-method" hidden>
         <summary id="comparison-summary">Why can better risk ranking find fewer urgent cases?</summary>
         <p id="comparison-intro"></p>
         <div class="table-wrap">
-          <table aria-label="Comparison of three tree models">
+          <table class="compare" aria-label="Comparison of three tree models">
             <thead><tr><th scope="col" id="compare-model"></th><th scope="col" id="compare-mae"></th><th scope="col" id="compare-ap"></th><th scope="col" id="compare-brier"></th><th scope="col" id="compare-plan"></th></tr></thead>
             <tbody id="compare-rows"></tbody>
           </table>
         </div>
         <p id="compare-swap"></p>
+        <p id="compare-outcomes" class="calculation"></p>
+        <p id="budget-result"></p>
+      </details>
+      <details class="model-method" id="practice-method">
+        <summary>How does this compare with real maintenance planning?</summary>
+        <p><strong>In service.</strong> <a href="https://www.lufthansa-technik.com/en/latam-opts-for-lufthansa-technik-s-digital-platform-aviatar-cecbda242cc7c47c">Lufthansa Technik describes how LATAM uses AVIATAR</a> to anticipate technical problems using aircraft and airline data. Its digital logbook connects crews with maintenance teams.</p>
+        <p><strong>In this study.</strong> NASA C-MAPSS FD001 simulates one operating condition and one fault mode. The 30-cycle threshold, inspection hours, suppliers and parts are scenario assumptions. The planner reserves a part assigned to each job. It cannot diagnose which part failed. This experiment measures which cases make the list. It cannot establish failures prevented or money saved.</p>
+        <p><strong>Beyond a single list.</strong> Suppose a part arrives in five cycles. Knowing the chance of failure by cycle 30 leaves the risk during that five-cycle wait unresolved. A <a href="https://repository.tudelft.nl/record/uuid%3Ad39f3c2f-1975-4497-9ee3-1cc04ae00e8f">turbofan maintenance study</a> uses a distribution of remaining life to plan replacements. A <a href="https://repository.tudelft.nl/record/uuid%3Ab980f739-a969-4f5a-983c-87d35ff661d6">rolling schedule</a> can also account for revised forecasts, available slots and the costs of changing plans.</p>
+        <p><strong>Scope.</strong> <a href="https://committee.iso.org/standard/88029.html">ISO 13381-1</a> describes the prognostics process. This independent educational prototype makes no claim of certification or operational validation.</p>
       </details>
     </section>
   </section>
@@ -329,7 +350,7 @@ const suppliers = {'P-A': 'SUP-01', 'P-B': 'SUP-02', 'P-C': 'SUP-03'};
 const get = id => document.getElementById(id);
 const formatProbability = new Intl.NumberFormat('en', {style: 'percent', maximumFractionDigits: 1});
 function estimate(probability) {
-  if (probability >= .9995 && probability < 1) return '>99.9%';
+  if (probability >= .9995 && probability < 1) return probability >= .99995 ? '>99.99%' : (probability * 100).toFixed(2) + '%';
   if (probability > 0 && probability < .0005) return '<0.1%';
   return formatProbability.format(probability);
 }
@@ -360,7 +381,8 @@ const {window: readings, training_example: training, model_calculation: calculat
 const outcome = data.truth[caseExample.engine];
 const signed = (value, places) => (value < 0 ? '−' : '+') + Math.abs(value).toFixed(places);
 const probability = (caseExample.risk * 100).toFixed(2) + '%';
-get('walkthrough-title').textContent = 'Follow ' + caseExample.engine + ' (' + caseExample.work_order + ') from observed readings to an inspection decision.';
+get('walkthrough-title').textContent = 'Follow engine ' + caseExample.engine + ' and work order ' + caseExample.work_order +
+  ' through a ' + hours + '-hour planning exercise for ' + total + ' simulated engines.';
 get('example-input').textContent = 'Cycles ' + readings.from_cycle + '–' + readings.through_cycle + '. ' +
   readings.sensor + ' went from ' + readings.first.toFixed(2) + ' to ' + readings.last.toFixed(2) +
   '. Average ' + readings.mean.toFixed(2) + ', change ' + signed(readings.change, 2) + '.';
@@ -390,83 +412,49 @@ function setupLessons() {
   const initialPercent = (trace.initial_probability * 100).toFixed(2) + '%';
   const label = outcome <= threshold ? '1' : '0';
   const trainCount = protocol.train_fit_rows.toLocaleString('en');
-  const questions = {
-    en: {
-      'lesson-heading': 'Detailed walkthrough',
-      'truth-summary': 'Where do the training labels and ground truth come from?',
-      'training-label': 'The full training runs tell us when simulated failure occurs. Engine 001 failed at cycle ' +
-        training.failure_cycle + '. At cycle ' + training.cycle + ' it had ' + training.cycles_remaining +
-        ' cycles left, so the regression target is ' + training.cycles_remaining + ' and the urgency label is 1.',
-      'ground-truth-method': 'For test engine ' + caseExample.work_order + ', we stopped at cycle ' + readings.through_cycle +
-        '. NASA’s separate test answer gives ' + outcome + ' cycles left, so its urgency label is ' + label +
-        '. We use this answer to score the queue after selecting work orders.',
-      'model-inputs': 'Both models see the elapsed cycle count and the recent mean and change of ' + readings.sensors_used +
-        ' sensor signals. The regression model predicts cycles left. The classifier estimates the chance of ' +
-        threshold + ' cycles or fewer.',
-      'model-summary': 'How do the trees turn sensor readings into a risk of ' + probability + '?',
-      'classification-method': 'The original demo uses scikit-learn’s histogram gradient boosting classifier. ' +
-        trace.training_urgent + ' of ' + trainCount + ' training snapshots were urgent. This sets the starting probability to ' +
-        initialPercent + ' and the starting score, ln(p ÷ (1 − p)), to ' + start + '.',
-      'tree-heading': 'Why did tree 1 add ' + adjustment + '?',
-      'tree-path': 'This engine follows two split rules to reach the leaf. ' + branchSummary + '.',
-      'leaf-explanation': 'The leaf contains ' + leaf.count + ' training snapshots, including ' + leaf.urgent +
-        ' urgent ones. At the starting probability the model would expect ' + leaf.expected_urgent.toFixed(2) +
-        ' urgent snapshots there, so the correction pushes the score up.',
-      'tree-formula-explanation': 'Divide the difference between observed and expected urgent counts by the loss curvature plus regularization. Multiply by the learning rate. Add that first adjustment and the remaining ' +
-        (calculation.classification_trees - 1) + ' trees’ adjustments to the starting score.',
-      'sigmoid-explanation': 'Sigmoid converts the final score to 1 ÷ (1 + exp(−' + score + ')) = ' + probability +
-        '. A 50% cutoff would give class 1. The planner uses the probability itself.',
-      'planning-summary': 'How does a probability become an inspection list?',
-      'planning-intro': 'Suppose you have six technician-hours and enough parts for these three work orders. Each row’s risk is its own chance of being urgent.',
-      'mini-order': 'Work order', 'mini-risk': 'Chance of urgency', 'mini-hours': 'Technician-hours',
-      'ranking-example': 'Rank by individual risk and start with A. It uses all six hours and gives 0.99 expected urgent cases.',
-      'optimization-example': 'Compare whole lists and choose B + C. They use the same six hours and give 0.60 + 0.60 = 1.20 expected urgent cases. The total is an expected count of cases.',
-      'actual-plan-example': 'The full benchmark applies the same objective with limits on technician-hours, inspection slots, and each spare type. Its optimized list has ' +
-        constrained_risk.inspection_count + ' orders, uses ' + constrained_risk.inspection_hours + ' hours, and adds up to ' +
-        constrained_risk.expected_urgent_cases.toFixed(2) + ' expected urgent cases. The withheld simulation answers showed ' +
-        constrained_risk.observed_urgent_captured + ' urgent cases on that list.',
-      'comparison-summary': 'Why can better risk ranking find fewer urgent cases?',
-      'comparison-intro': 'Average precision (AP) evaluates the ranking of all 100 test engines. The last column evaluates only the orders that fit the same labor and parts limits.',
-      'compare-model': 'Model', 'compare-mae': 'Lifetime MAE, cycles ↓', 'compare-ap': 'Urgency AP ↑',
-      'compare-brier': 'Probability error ↓', 'compare-plan': 'Urgent cases on the list ↑',
-    },
-    zh: {
-      'lesson-heading': '详细讲解',
-      'truth-summary': '训练标签和 ground truth 从哪来？',
-      'training-label': '训练数据记录了完整的仿真运行过程。训练发动机 001 在第 ' + training.failure_cycle +
-        ' 个循环故障，所以第 ' + training.cycle + ' 个循环的剩余寿命标签是 ' + training.cycles_remaining +
-        '，紧急标签是 1。同一台发动机在第 140 个循环还剩 52 个循环，紧急标签就是 0。',
-      'ground-truth-method': '对测试工单 ' + caseExample.work_order + '，模型只能看到第 ' + readings.through_cycle +
-        ' 个循环为止的读数。NASA 另给的测试答案是还剩 ' + outcome + ' 个循环，因此它的真实紧急标签是 ' + label +
-        '。我们在选完工单之后才用这个答案打分。',
-      'model-inputs': '两个模型都看已经运行的循环数，以及 ' + readings.sensors_used +
-        ' 个传感器各自的近期平均值和变化量。回归模型预测还能运行多少循环，分类模型估计还剩 ' + threshold + ' 个循环或更少的概率。',
-      'model-summary': '决策树怎么把读数变成 ' + probability + ' 的概率？',
-      'classification-method': '原版使用 scikit-learn 的 HistGradientBoostingClassifier。训练集的 ' + trainCount +
-        ' 个快照中有 ' + trace.training_urgent + ' 个急件，起始概率就是 ' + initialPercent +
-        '。把它换成分数 ln(p ÷ (1 − p))，得到 ' + start + '。',
-      'tree-heading': '第一棵树为什么加 ' + adjustment + '？',
-      'tree-path': '这台发动机的读数通过两个分裂条件，走到同一个叶子。' + branchSummary + '。',
-      'leaf-explanation': '这个叶子里有 ' + leaf.count + ' 个训练快照，实际有 ' + leaf.urgent +
-        ' 个急件。按起始概率只预计 ' + leaf.expected_urgent.toFixed(2) + ' 个。实际比预计多，风险分数因此上调。',
-      'tree-formula-explanation': '分子是实际急件数减预计急件数。分母是损失的曲率 Σp(1−p) 加正则化项。乘学习率后得到第一棵树的调整。再把余下 ' +
-        (calculation.classification_trees - 1) + ' 棵树的调整都加进去。',
-      'sigmoid-explanation': '最后用 Sigmoid 把分数换成概率。1 ÷ (1 + exp(−' + score + ')) 就是 ' + probability +
-        '。如果要输出 0 或 1，可以用 50% 作阈值。排程直接用概率来比较候选清单。',
-      'planning-summary': '怎么用每台的概率挑出一组工单？',
-      'planning-intro': '假设只有 6 小时工时，下面三张工单的备件都够。每张工单上的数字是这台发动机属于急件的概率。',
-      'mini-order': '工单', 'mini-risk': '紧急概率', 'mini-hours': '工时',
-      'ranking-example': '先按单台风险排序，会先选 A。它用满 6 小时，预计查到 0.99 个急件。',
-      'optimization-example': '把整组放在一起比较，选 B 和 C 也只用 6 小时，预计查到 0.60 + 0.60 = 1.20 个急件，所以优化选 B 和 C。1.20 是这组工单的预计急件数。',
-      'actual-plan-example': '实际仿真同时限制工时、检查名额和每种备件库存。优化清单选了 ' +
-        constrained_risk.inspection_count + ' 张工单，用了 ' + constrained_risk.inspection_hours + ' 小时，概率加总是 ' +
-        constrained_risk.expected_urgent_cases.toFixed(2) + ' 个预计急件。揭晓测试答案后，清单里实际有 ' +
-        constrained_risk.observed_urgent_captured + ' 个急件。',
-      'comparison-summary': '为什么排序分数更高，清单里的急件反而少一个？',
-      'comparison-intro': 'AP 看的是全部 100 台测试发动机的风险排序。最后一列只看在同样的工时和备件限制内，实际选中多少急件。',
-      'compare-model': '模型', 'compare-mae': '寿命平均绝对误差 ↓', 'compare-ap': '紧急排序 AP ↑',
-      'compare-brier': '概率误差 ↓', 'compare-plan': '清单中的急件数 ↑',
-    }
+  const words = {
+    'lesson-heading': 'Inside the decision',
+    'truth-summary': 'Why train two models, and how do we know the right answers?',
+    'training-label': 'The training data follow ' + protocol.train_engines + ' simulated engines until failure. Engine 001 failed at cycle ' +
+      training.failure_cycle + '. At cycle ' + training.cycle + ' its remaining useful life was ' + training.failure_cycle + ' − ' + training.cycle +
+      ' = ' + training.cycles_remaining + ' cycles. That number is the regression target. The classifier learns a separate label, 1 for ' +
+      threshold + ' cycles or fewer and 0 otherwise. At cycle 170 the label was 1. At cycle 140 it was 0 because 52 cycles remained.',
+    'ground-truth-method': 'For ' + caseExample.engine + ', one of ' + total + ' separate test engines, observations end at cycle ' + readings.through_cycle +
+      '. NASA provides the answer separately. This engine had ' + outcome + ' cycles left, so its true label was ' + label +
+      '. The benchmark uses these answers only for evaluation after prediction and selection.',
+    'model-inputs': 'Both models use age in cycles and the average and change of ' + readings.sensors_used +
+      ' sensor signals over up to 12 cycles. That gives 31 inputs. The remaining-life estimate helps explain the condition of the engine. Only the classifier’s probability goes into the selection rule. A separate clustering analysis groups similar sensor profiles.',
+    'regression-example': 'The regression starts at the average remaining life in training. For this engine, its ' +
+      calculation.regression_trees + ' trees adjust that estimate by ' + signed(calculation.regression_adjustment, 3) + ' cycles. ' +
+      calculation.regression_start.toFixed(3) + ' ' + signed(calculation.regression_adjustment, 3) + ' ≈ ' + caseExample.predicted_rul.toFixed(2) + ' cycles.',
+    'model-summary': 'How do ' + calculation.classification_trees + ' trees produce a risk estimate of ' + probability + '?',
+    'classification-method': 'The histogram gradient boosting classifier learns from yes/no labels. Each tree adds a correction to the previous score. The corrections are in log-odds, so adding 0.57 to the score does not add 57 percentage points to the probability.',
+    'classification-start': trace.training_urgent + ' of ' + trainCount + ' training snapshots were urgent. This gives the initial probability p = ' +
+      initialPercent + '. The initial score is ln(p ÷ (1 − p)) = ' + start + '.',
+    'tree-heading': 'Why does the first tree add ' + adjustment + '?',
+    'tree-path': 'This engine follows two rules to the same leaf as ' + leaf.count + ' training snapshots. ' + branchSummary + '.',
+    'leaf-explanation': 'Of these, ' + leaf.urgent + ' were urgent. At the starting probability, the model expected only ' +
+      leaf.count + ' × p ≈ ' + leaf.expected_urgent.toFixed(2) + '. The tree pushes the score up to reduce this gap.',
+    'tree-formula-explanation': 'The numerator is the gap between actual and expected counts. The denominator combines the loss curvature (' +
+      leaf.count + ' × p × (1 − p)) with a regularization term of ' + leaf.regularization +
+      ' to limit the correction. The learning rate scales it by ' + leaf.learning_rate + '. Add the first correction and the sum of the next ' +
+      (calculation.classification_trees - 1) + ' corrections to the starting score.',
+    'sigmoid-explanation': 'The sigmoid function converts this score to a probability. For this engine, 1 ÷ (1 + exp(−' + score + ')) ≈ ' + probability +
+      '. At a 50% cutoff, predict() returns class 1. The planner keeps the probability from predict_proba() so it can distinguish two high-risk cases. This estimate has no independent calibration on a real fleet.',
+    'planning-summary': 'Why might a planner skip the highest-risk engine?',
+    'planning-intro': 'Suppose the team has six hours, enough parts and three possible work orders. Which combination is likely to include the most urgent cases?',
+    'mini-order': 'Work order', 'mini-risk': 'Chance of urgency', 'mini-hours': 'Technician-hours',
+    'ranking-example': 'Ranking by risk picks A first. It uses all six hours and yields 0.99 expected urgent cases.',
+    'optimization-example': 'Choosing B and C uses the same six hours. Together they yield 0.60 + 0.60 = 1.20 expected urgent cases. This is an average count over many similar situations. On any single day, B and C can include zero, one or two urgent cases.',
+    'actual-plan-example': 'For the full fleet, the optimizer selects ' + constrained_risk.inspection_count + ' jobs in ' +
+      constrained_risk.inspection_hours + ' hours. The estimated count is ' + constrained_risk.expected_urgent_cases.toFixed(2) +
+      '. The simulation shows that ' + constrained_risk.observed_urgent_captured + ' of the ' + urgent + ' urgent cases made the list.',
+    'actual-plan-limits': 'Every plan has a limit of ' + protocol.simulated_max_visits + ' inspections and the same stock of spares (' +
+      Object.entries(protocol.simulated_part_caps).map(([part, count]) => count + ' × ' + part).join(', ') + ').',
+    'comparison-summary': 'Why did XGBoost rank risk better but select one fewer urgent case?',
+    'comparison-intro': 'The three pairs of models use the same held-out engines. Mean absolute error (MAE) measures how far the life estimate misses in cycles. Average precision (AP) measures how high urgent cases rank across the fleet. The Brier score measures squared probability error. The last column counts urgent cases selected under the same constraints.',
+    'compare-model': 'Model', 'compare-mae': 'MAE in cycles ↓', 'compare-ap': 'Risk AP ↑',
+    'compare-brier': 'Brier ↓', 'compare-plan': 'Urgent cases selected ↑',
   };
   const exampleOptions = [['A', '99%', '6'], ['B', '60%', '3'], ['C', '60%', '3']];
   get('mini-example').append(...exampleOptions.map(row));
@@ -488,45 +476,52 @@ function setupLessons() {
         hours: cases.reduce((sum, c) => sum + c.hours, 0),
         score: probabilities.reduce((sum, p) => sum + p, 0).toFixed(2),
         urgent: group.filter(engine => data.truth[engine] <= threshold).length,
+        actual: cases.map(c => c.work_order + ' had ' + data.truth[c.engine] + ' cycles left').join(' and '),
       };
     });
     const [original, swapped] = groups;
-    const comparisonNames = {HGB: 'HistGradientBoosting', RF: 'Random Forest', XGBoost: 'XGBoost'};
+    const comparisonNames = {HGB: 'Histogram gradient boosting', RF: 'Random Forest', XGBoost: 'XGBoost'};
     for (const name of ['HGB', 'RF', 'XGBoost']) {
       const m = comparison[name];
       get('compare-rows').append(row([comparisonNames[name], m.mae_cycles.toFixed(2), m.average_precision.toFixed(4),
         m.brier.toFixed(4), m.plans.constrained_risk.observed_urgent_captured + '/' + urgent]));
     }
-    questions.en['compare-swap'] = 'XGBoost replaced ' + original.orders + ' with ' + swapped.orders +
-      '. The groups used ' + original.hours + ' and ' + swapped.hours + ' hours. XGBoost expected ' + original.score +
-      ' urgent cases in the first group and ' + swapped.score + ' in the second. The withheld answers showed ' +
-      original.urgent + ' and ' + swapped.urgent + ', respectively.';
-    questions.zh['compare-swap'] = 'XGBoost 用 ' + swapped.orders + ' 换下了 ' + original.orders +
-      '。两组分别用 ' + original.hours + ' 和 ' + swapped.hours + ' 小时。XGBoost 给换入组的预计急件数是 ' +
-      swapped.score + '，给换出组的是 ' + original.score + '。事后核对，换入组实际有 ' + swapped.urgent +
-      ' 个急件，换出组有 ' + original.urgent + ' 个。';
+    words['compare-swap'] = 'The work order table uses histogram gradient boosting. Changing only the risk inputs to XGBoost replaced ' +
+      original.orders + ' with ' + swapped.orders + '. ' + (original.hours === swapped.hours ? 'Each pair took ' + original.hours + ' hours.' : 'Their labor requirements differed.') +
+      ' XGBoost estimated ' + original.score + ' urgent cases in the first pair and ' + swapped.score + ' in the second.';
+    words['compare-outcomes'] = 'In the original pair, ' + original.actual + '. In the new pair, ' + swapped.actual + '. At the ' +
+      threshold + '-cycle cutoff, that changes the actual count from ' + original.urgent + ' to ' + swapped.urgent +
+      '. Better ranking across the fleet still left one fewer urgent case on this list.';
+    const more = data.metrics.labor_sensitivity['72'];
+    words['budget-result'] = 'The result also depends on capacity. At 72 hours, using the original classifier, risk ranking selected ' +
+      more.risk_rank.captured + ' urgent cases and optimization selected ' + more.constrained_risk.captured + '.';
     get('comparison-method').hidden = false;
   }
-  const picker = get('lesson-language');
-  function applyLanguage() {
-    const language = picker.value;
-    get('walkthrough-lessons').lang = language === 'zh' ? 'zh-CN' : 'en';
-    for (const [id, text] of Object.entries(questions[language])) get(id).textContent = text;
+  for (const [id, text] of Object.entries(words)) get(id).textContent = text;
+  const panels = [...get('walkthrough-lessons').querySelectorAll('details:not([hidden])')];
+  const toggle = get('toggle-lessons');
+  const allOpen = () => panels.every(node => node.open);
+  function syncButton() {
+    toggle.textContent = allOpen() ? 'Collapse all explanations' : 'Expand all explanations';
   }
-  picker.value = new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : 'en';
-  picker.addEventListener('change', applyLanguage);
-  applyLanguage();
-  if (location.hash === '#walkthrough-lessons') {
-    get('truth-method').open = true;
-    if (picker.value === 'zh') {
-      get('model-method').open = true;
-      get('planning-method').open = true;
-    }
+  function openLinkedPanel() {
+    if (location.hash === '#walkthrough-lessons') panels.forEach(node => node.open = true);
+    const panel = panels.find(node => '#' + node.id === location.hash);
+    if (panel) panel.open = true;
+    syncButton();
   }
+  toggle.addEventListener('click', () => {
+    const expand = !allOpen();
+    panels.forEach(node => node.open = expand);
+    syncButton();
+  });
+  for (const panel of panels) panel.addEventListener('toggle', syncButton);
+  window.addEventListener('hashchange', openLinkedPanel);
+  openLinkedPanel();
 }
 setupLessons();
 get('scenario').textContent = 'A maintenance planner has ' + total + ' simulated engines to review, ' + hours +
-  ' technician-hours and limited spares. The tool uses sensor readings to estimate urgency and picks inspections that fit both limits.';
+  ' technician-hours and limited spares. The goal is to select as many engines as possible with 30 cycles or fewer left before simulated failure.';
 get('plan-visits').textContent = constrained_risk.inspection_count + '/' + total;
 get('plan-hours').textContent = constrained_risk.inspection_hours + '/' + hours;
 const spares = Object.entries(protocol.simulated_part_caps).map(([part, cap]) =>
@@ -582,7 +577,7 @@ function showCase(c) {
   panel.append(heading, fields, outcome);
 }
 
-let activeOrder;
+let activeOrder = caseExample.work_order;
 function activate(c) {
   activeOrder = c?.work_order;
   for (const b of get('queue').querySelectorAll('button')) {
