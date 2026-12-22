@@ -1,6 +1,8 @@
 # Civilian Fleet Inspection Triage
 
-An independent portfolio prototype for prioritizing simulated civilian equipment inspections under labor and spare-parts limits. Choose a queue, open a work order, and trace the simulated part and supplier.
+**Which engines should a maintenance planner inspect first?** In this simulation, there are 100 engines to review, 56 technician-hours, and a limited stock of spare parts. The tool uses engine sensor readings to estimate urgency and recommends a feasible list of work orders. The recommended plan selects 15 inspections and shows which part, supplier, and labor hours each inspection requires.
+
+Start by opening a work order in the Demo. Then compare its queue with the queues produced by sorting by engine age or predicted risk.
 
 [Open the interactive demo](https://rockyzl.github.io/civilian-fleet-inspection-triage/)
 
