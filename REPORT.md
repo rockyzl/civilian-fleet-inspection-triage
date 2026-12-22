@@ -6,7 +6,7 @@ The prototype combines an equipment-health snapshot with a simulated enterprise 
 
 NASA C-MAPSS FD001 contains 100 training engines and 100 separate test engines. The model used 4,163 observed training snapshots. The same official test engines were scored once at their final observed cycle with the published RUL labels. Batches are repeatable from the hashed input files. A second run reproduced all three benchmark JSON files byte for byte. No test labels enter model inference or the planning case batch.
 
-## Prediction
+## Original 30-cycle prediction
 
 | Model | Mean absolute error in cycles | RMSE in cycles | Urgent average precision | Brier score |
 | --- | ---: | ---: | ---: | ---: |
@@ -40,6 +40,36 @@ Each row uses the same 100 test engines. Two models per row predict remaining cy
 Random Forest produced the smallest remaining-life error. XGBoost ranked urgent engines highest on average, yet its list included one fewer urgent case than the original model’s list. Two orders changed in each direction. Under XGBoost, WO-077 and WO-100 had a higher combined estimated risk than WO-040 and WO-056. Both pairs required nine hours. The withheld outcomes were 34 and 20 cycles for the incoming pair, versus 28 and 15 for the outgoing pair. That left only one urgent case in the incoming pair.
 
 The models were compared on a single split. The results support a decision about this simulation only. See the [engine predictions](results/model-comparison/predictions.csv) and [model comparisons](results/model-comparison/comparison.json) for the full results.
+
+## How long can each engine wait?
+
+A separate distributional forecast extends the original 30-cycle estimate to seven deadlines. On the same 100 official test snapshots after refitting on 100 complete runs, the measured errors were as follows. Lower values are better.
+
+| Model | Mean absolute error in cycles | 30-cycle Brier | Six-deadline Brier |
+| --- | ---: | ---: | ---: |
+| Distributional random forest | 18.66 | 0.05931 | 0.03134 |
+| 1D CNN, width 5 | 19.00 | 0.06188 | 0.03472 |
+| CNN, time shuffled | 18.79 | 0.06339 | 0.03669 |
+
+The 20-engine validation set favored width 5 at 0.04559 over width 3 at 0.05116. Time order helped the CNN on average probability error. Its point error was slightly larger on these official snapshots. The mean Brier score averages 5, 10, 15, 20, 25 and 30 cycles. No official test engine failed within 2 or 5 cycles of its last reading. These test results cannot establish early-warning performance at those deadlines. The official outcomes had already been used in earlier experiments. [Full score tables](lab/results/scores.json)
+
+## Can a new reading change the plan?
+
+Official histories stop at their test snapshots. For this separate replay we used two groups of 50 complete historical simulations. Models predicted each group using only the other group for fitting. At age 150, 93 engines remained active and 22 would have failed within the next 30 cycles. Both fleets together had 56 hours available. The table uses the distributional forest for every policy.
+
+| Policy | Jobs | Hours | Reached in time | Missed | Simulated cost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| No service | 0 | 0 | 0/22 | 22 | $1,240,000 |
+| Fixed coverage | 13 | 43 | 9/22 | 13 | $974,600 |
+| Rolling coverage | 15 | 54 | 12/22 | 10 | $880,800 |
+| Fixed cost | 15 | 47 | 6/22 | 16 | $559,400 |
+| Rolling cost | 15 | 53 | 7/22 | 15 | $500,600 |
+
+At cycle 150 the rolling coverage plan scheduled B-023 for cycle 170. New data at 160 changed the risk by that same deadline from 62.6% to 74.7%. The plan moved the job up to 160. The simulated failure would have occurred at 168.
+
+The rolling cost policy reached five fewer urgent engines than rolling coverage. Its modeled cost was lower under 19 of 20 additional loss assignments on these same machines. The median reduction was $232,600 and one case cost $37,600 more. Using the CNN for coverage instead, fixed and rolling plans both reached 10 of 22. Replanning allows free reassignment and uses new observations, so this experiment does not isolate their effects.
+
+The model assumes an immediate effective intervention, a service fee of $2,000 plus $200 per technician-hour and a loss of $20,000, $60,000 or $180,000 per missed failure. [Reproduction instructions and assumptions](lab/README.md) · [All 70 scenarios](lab/results/costs.csv)
 
 ## Service validation
 

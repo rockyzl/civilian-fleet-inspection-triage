@@ -1,0 +1,11 @@
+{
+  "costs.csv": "c7ca4c73434d2eeee3cdb10ce8e9c25a24d00eb66f94ed739ed81d1ada7ea259",
+  "machine_examples.json": "2fb2899bed068c015d6c6208341240651bbc7473f9b5a321929b03fa7c21da23",
+  "official.csv": "a97c55838f931f9f4dd4ebad221b53f1293e9458d6c36e474a225439f44ddffc",
+  "oof.csv": "b35a1baed80ee6ae6e23a82e9b25101d8fc6c2dc87b513bcb9780d1b9f595c1c",
+  "plans.json": "50b6aeb1c33cb6c2ec0665816e77df7d6bf9fcbd1ccf6630db1baadc2ebcc169",
+  "scores.json": "fcd475ed387657f907e1b05bb90d6aa9bea848cde2428dfbdd2561eb08eaae07",
+  "test80.csv": "bf8360b5f501739ca7bc50530784a25b0bd79e154572e737b5d1147e27755850",
+  "training.csv": "7df831e1bee45894a0fdeda6ae5a7af6489043ce3c4bd4ee6ad70f4061ee7a84",
+  "validation.csv": "3e39beeb7a2d3a6c0d9f0f4f843778e033b4a8f0aead94562c7f1b7c0f6be5b0"
+}

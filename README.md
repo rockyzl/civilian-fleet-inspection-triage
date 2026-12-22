@@ -1,12 +1,26 @@
 # Civilian Fleet Inspection Triage
 
-**Which engines should a maintenance planner inspect first?** In this simulation, there are 100 engines to review, 56 technician-hours, and a limited stock of spare parts. The tool uses engine sensor readings to estimate urgency and recommends a feasible list of work orders. The recommended plan selects 15 inspections and shows which part, supplier, and labor hours each inspection requires.
+**Which engines should a maintenance planner inspect first?** A team has 56 technician-hours and limited parts. Start with one engine, explore its risk across seven deadlines, then see how a new reading changes the schedule.
 
-Follow engine FD001-056 from sensor readings to a work order. Expand the explanations to see where the training labels come from, how a classifier estimates risk, and why the highest-risk job can be left out. Then compare the lists under the same labor and parts limits.
+[**Open the live demo**](https://rockyzl.github.io/civilian-fleet-inspection-triage/) · [Follow engine 056](https://rockyzl.github.io/civilian-fleet-inspection-triage/#how-it-works) · [Risk heatmap](https://rockyzl.github.io/civilian-fleet-inspection-triage/#risk) · [Rolling schedule](https://rockyzl.github.io/civilian-fleet-inspection-triage/#planning) · [Validation](https://rockyzl.github.io/civilian-fleet-inspection-triage/#matrices)
 
-[Open the interactive demo](https://rockyzl.github.io/civilian-fleet-inspection-triage/) · [Step-by-step walkthrough](https://rockyzl.github.io/civilian-fleet-inspection-triage/#walkthrough-lessons) · [Industry context and limits](https://rockyzl.github.io/civilian-fleet-inspection-triage/#practice-method)
+[![Engine 056 cumulative risk at seven deadlines. Its estimated risk within 10 cycles was 39.4% and within 30 cycles was 98.4%.](lab/engine-056.svg)](https://rockyzl.github.io/civilian-fleet-inspection-triage/#risk)
 
-On 100 NASA C-MAPSS FD001 test engines, trailing sensor features reduced remaining-life mean absolute error from 31.10 to 20.92 simulation cycles versus cycle age alone. With a 56-hour planning budget, three policies captured 8, 13 and 14 of 25 urgent cases. The repository includes the case-level data needed to replay those comparisons.
+**Try it.** Open WO-056. The original gradient-boosting classifier gives a 99.97% chance of failure within 30 operating cycles. The distributional forest estimates 98.4% at the same deadline and 39.4% within 10 cycles. The simulated engine had 15 cycles remaining. Click any work order to see its full risk curve.
+
+| Decision | Population | Measured result |
+|---|---|---|
+| Select inspections once | 100 final test snapshots, 25 urgent engines | Integer programming selected 14 urgent cases, versus 13 by risk ranking and 8 by age. |
+| Estimate remaining life | Same 100 test snapshots | Mean absolute error was 18.66 cycles for the distributional forest, 19.00 for a 1D CNN and 31.10 for age alone. |
+| Update assignments every 10 cycles | Separate replay of complete histories, 93 engines active, 22 due by cycle 180 | Updating for coverage reached 12 urgent cases before failure versus 9 for a fixed plan. Optimizing for cost reached 7 and lowered the modeled total by $380,200 versus rolling coverage. |
+
+The two planning exercises have different populations and different definitions of success. The [NASA C-MAPSS FD001 data](https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data) are simulated. Work orders, parts, hours, prices and intervention effects are hypothetical. The results establish no real savings or operational safety claim.
+
+## Review or reproduce the integrated demo
+
+Download [index.html](https://rockyzl.github.io/civilian-fleet-inspection-triage/) and open it in a browser to use the interactive report offline. From this repository, Python 3.12 can regenerate it with `python render_demo.py` using only the standard library and the checked-in results.
+
+[Measured results](REPORT.md) · [Reproduce the scores and all 70 schedules](lab/README.md) · [Raw schedule totals](lab/results/costs.csv) · [Local service checks](results/integration.json)
 
 ## Replay the benchmark and demo
 
@@ -43,7 +57,7 @@ The integration starts services, runs the same S3 event twice, compares the outp
 
 Open the demo and compare Constrained risk, Risk rank and Oldest first. Choose a work order and follow the part and supplier trail. In `planning.py`, change one part cap and rerun the benchmark with `--out .local/practice`. Check how many urgent cases the three policies capture under the same revised limits. The original published result stays available in `results/`.
 
-Read [the measured report](REPORT.md) for baseline performance, the allocation comparison and its limits. This independent portfolio prototype was implemented by Codex. The demonstration uses simulated equipment and resource records.
+Read [the measured report](REPORT.md) for baseline performance, the allocation comparison and its limits.
 
 ## Replay the RF and XGBoost comparison
 

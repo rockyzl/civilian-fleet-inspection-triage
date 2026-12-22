@@ -1,0 +1,482 @@
+.lab h1,
+.lab h2,
+.lab h3,
+.lab p {
+  margin: 0;
+}
+.lab h1,
+.lab h2 {
+  font:
+    600 34px/1.18 Bahnschrift,
+    'Microsoft YaHei',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.lab h2 {
+  font-size: 24px;
+}
+.lab h3 {
+  font-size: 17px;
+}
+.lab p {
+  color: var(--steel);
+  margin-top: 7px;
+}
+.lab b,
+.lab strong {
+  font-weight: 650;
+}
+.lab .bar {
+  justify-content: space-between;
+}
+.lab .panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+  margin: 16px 0 24px;
+}
+.lab .pad {
+  padding: 20px;
+}
+.lab .group {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.lab button,
+.lab select,
+.lab input {
+  color: var(--ink);
+  background: white;
+  border: 1px solid #afc6d1;
+  border-radius: 5px;
+  padding: 7px 11px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  max-width: 100%;
+}
+.lab input {
+  cursor: text;
+  width: 115px;
+}
+.lab button.active,
+.lab button[aria-pressed='true'] {
+  background: var(--teal);
+  color: white;
+  border-color: var(--teal);
+}
+.lab button:hover,
+.lab select:hover {
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
+.lab :focus-visible {
+  outline: 3px solid #3484d0;
+  outline-offset: -2px;
+}
+.lab .legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--steel);
+  font: 12px var(--mono);
+}
+.lab .ramp {
+  width: 124px;
+  height: 10px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #edf5f8, #f9e4a4, #ffbd60, #d97042, #8c3029);
+}
+.lab .tools {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--line);
+}
+.lab .grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(305px, 1fr);
+}
+.lab .scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.lab #map {
+  max-height: 511px;
+  min-height: 250px;
+}
+.lab table {
+  border-spacing: 0;
+  width: 100%;
+  text-align: right;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.lab th,
+.lab td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #dce7ed;
+}
+.lab th {
+  font-weight: 600;
+  color: var(--steel);
+  font-size: 13px;
+  background: var(--ice);
+}
+.lab tbody tr:last-child td {
+  border-bottom: 0;
+}
+.lab th:first-child,
+.lab td:first-child {
+  text-align: left;
+}
+.lab td {
+  font-variant-numeric: tabular-nums;
+}
+.lab .heat {
+  width: 100%;
+  font: 14px var(--mono);
+}
+.lab .heat thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #e2eef3;
+}
+.lab .heat th,
+.lab .heat td {
+  padding: 0 1px 2px;
+  min-width: 58px;
+  text-align: center;
+}
+.lab .heat th:first-child,
+.lab .heat td:first-child {
+  position: sticky;
+  left: 0;
+  background: white;
+  z-index: 1;
+  min-width: 77px;
+}
+.lab .heat th:first-child {
+  z-index: 4;
+  background: #e2eef3;
+}
+.lab .heat button {
+  border: 0;
+  width: 100%;
+  padding: 8px 4px;
+  border-radius: 2px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+}
+.lab .heat th button {
+  font: bold 14px var(--mono);
+  padding: 12px 5px;
+}
+.lab .heat th.focus {
+  background: var(--ink);
+  color: white;
+}
+.lab .heat td.focus button {
+  box-shadow:
+    inset 2px 0 var(--ink),
+    inset -2px 0 var(--ink);
+}
+.lab .heat tr.selected td button {
+  box-shadow:
+    inset 0 2px var(--ink),
+    inset 0 -2px var(--ink);
+}
+.lab .heat tr.selected td:first-child button,
+.lab .heat td.focus.selected button {
+  background: var(--ink) !important;
+  color: white !important;
+}
+.lab .heat tr:hover td button {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.lab .heat td:first-child button {
+  font-weight: 700;
+}
+.lab #detail {
+  padding: 17px 19px;
+  background: #fbfdfe;
+  border-left: 1px solid var(--line);
+  min-width: 0;
+}
+.lab #detail h2 {
+  font: 700 23px var(--mono);
+}
+.lab .num {
+  font: 700 33px var(--mono);
+  color: var(--teal);
+}
+.lab .caption,
+.lab small {
+  font-size: 13px;
+  color: var(--steel);
+}
+.lab svg {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+  overflow: visible;
+}
+.lab .tag {
+  font: 600 13px var(--mono);
+  color: var(--teal);
+}
+.lab .note {
+  background: var(--ice);
+  padding: 10px 14px;
+  border-left: 3px solid var(--teal);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.lab .dash {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.lab aside details summary,
+.lab summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--teal);
+}
+.lab .foot {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--steel);
+}
+.lab section {
+  scroll-margin-top: 1rem;
+  margin: 0 0 30px;
+}
+.lab .time {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 15px;
+}
+.lab .time > div {
+  padding: 11px 14px;
+  background: var(--ice);
+  border-top: 3px solid #6292a5;
+}
+.lab .time button {
+  margin: 4px 4px 0 0;
+  padding: 3px 6px;
+  font: 13px var(--mono);
+}
+.lab .time .tag {
+  display: block;
+  margin: 5px 0;
+}
+.lab .policy td:last-child {
+  font-weight: 700;
+}
+.lab .policy tr.sel {
+  background: #e2f3ed;
+}
+.lab .cost {
+  height: 6px;
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  background: #ecf2f4;
+  margin-top: 3px;
+}
+.lab .cost i {
+  background: var(--teal);
+}
+.lab .cost em {
+  background: #d97042;
+}
+.lab details.more {
+  margin: 16px 0 0;
+}
+.lab details.more > p {
+  max-width: 98ch;
+}
+.lab .mono {
+  font: 14px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+.lab #summary,
+.lab #moreinfo {
+  max-width: 100ch;
+}
+.lab #result {
+  font-size: 14px;
+  color: var(--steel);
+  margin-top: 10px;
+}
+.lab .badge {
+  font-weight: 600;
+  color: var(--teal);
+}
+.lab #matrices .scroll {
+  margin: 10px 0 14px;
+}
+@media (max-width: 1050px) {
+  .lab .grid {
+    grid-template-columns: 1fr;
+  }
+  .lab #detail {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .lab .heat {
+    min-width: 0;
+  }
+  .lab #map {
+    max-height: 390px;
+  }
+  .lab .pad {
+    padding: 15px;
+  }
+}
+@media (max-width: 660px) {
+  .lab h1 {
+    font-size: 25px;
+  }
+  .lab h2 {
+    font-size: 21px;
+  }
+  .lab .bar,
+  .lab .row {
+    gap: 8px;
+  }
+  .lab .tools {
+    padding: 9px 8px;
+  }
+  .lab .tools .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .lab .grid {
+    display: block;
+  }
+  .lab #detail {
+    display: block;
+    padding: 14px;
+  }
+  .lab .time {
+    grid-template-columns: 1fr;
+  }
+  .lab .pad {
+    padding: 12px;
+  }
+  .lab .heat {
+    font-size: 11px;
+    letter-spacing: -0.45px;
+  }
+  .lab .heat th,
+  .lab .heat td {
+    min-width: 37px;
+    padding: 0 1px 1px;
+  }
+  .lab .heat th:first-child,
+  .lab .heat td:first-child {
+    min-width: 48px;
+  }
+  .lab .heat th button {
+    font-size: 12px;
+  }
+  .lab .heat button {
+    padding: 10px 1px;
+  }
+  .lab .heat th:first-child {
+    font-size: 11px;
+  }
+  .lab .foot {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .lab .legend {
+    font-size: 11px;
+  }
+  .lab .ramp {
+    width: 80px;
+  }
+  .lab button,
+  .lab select,
+  .lab input {
+    font-size: 13px;
+    padding: 6px;
+  }
+  .lab #map {
+    max-height: 343px;
+  }
+  .lab input {
+    width: 85px;
+  }
+  .lab .num {
+    font-size: 27px;
+  }
+  .lab .panel {
+    margin-top: 12px;
+  }
+  .lab .heat .pc {
+    display: none;
+  }
+}
+.lab .learn {
+  margin: 16px 0;
+  padding: 15px 18px;
+  background: #f6fafb;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.lab .learn input {
+  padding: 0;
+  width: 100%;
+  accent-color: var(--teal);
+  cursor: ew-resize;
+  margin: 10px 0;
+  display: block;
+}
+.lab .learn button {
+  padding: 5px 10px;
+}
+.lab .life {
+  display: flex;
+  height: 23px;
+  position: relative;
+  border-right: 3px solid var(--rust);
+  margin: 13px 0 5px;
+  background: var(--line);
+}
+.lab .life i {
+  background: var(--teal);
+}
+.lab .life em {
+  background: #ffdfab;
+  flex: 1;
+}
+.lab .learn .row {
+  font-size: 13px;
+  color: var(--steel);
+}
+.lab .learn .row b {
+  font: 600 14px var(--mono);
+  color: var(--teal);
+}
+.lab .learn .bar {
+  gap: 5px;
+}
+.lab .learn .group {
+  gap: 4px;
+}
+.lab .learn .caption {
+  max-width: 96ch;
+}

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Civilian Fleet Inspection Triage</title>
+  <meta name="description" content="Explore a simulated fleet of engines, compare seven failure deadlines and schedule service with limited labor and spare parts.">
   <style>
     :root {
       color-scheme: light;
@@ -168,20 +169,135 @@
       select { max-width: 100%; }
       .controls, .control { width: 100%; }
     }
+  __DASHBOARD_CSS__
+:root {
+ --ink:#123045; --blue:#006960; --blue-light:#e0f3ec; --muted:#476578;
+ --teal:#006960; --ice:#edf5f8; --line:#cadbe3; --steel:#476578; --rust:#8c3029;
+ --mono:Consolas,"Cascadia Mono",monospace; --paper:#f3f7f9;
+}
+html {scroll-padding-top:76px}
+main,.site-inner {width:min(1312px,95%);max-width:none;margin:auto;padding:0}
+main {padding:28px 0 35px}
+.site {background:#123045;position:sticky;top:0;z-index:12}
+.site-inner,.site-links,.ctas,.lab .bar,.lab .row {display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.site-inner {justify-content:space-between;min-height:56px}
+.site a {text-decoration:none;font-weight:600;color:#e4f3f8}
+.site .brand {font:700 15px var(--mono);letter-spacing:.03em;color:white;display:flex;gap:10px;align-items:center}
+.blades {width:23px;height:23px;border-radius:100%;background:repeating-conic-gradient(#81decb 0 18deg,transparent 18deg 36deg);mask:radial-gradient(circle,transparent 21%,black 24%)}
+.site-links {gap:23px;font-size:15px}
+.site-links a:hover,.site-links a:focus-visible {color:#ffcc7f;text-decoration:underline}
+.hero {grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.context,.eyebrow {text-transform:uppercase;letter-spacing:.08em;font:700 13px var(--mono);color:var(--teal);margin:0 0 11px}
+h1 {font:600 clamp(36px,3.6vw,52px)/1.04 Bahnschrift,"Segoe UI",sans-serif;letter-spacing:-.025em;max-width:22ch}
+h2,.lab h2 {font:600 clamp(23px,2vw,28px)/1.2 Bahnschrift,"Segoe UI",sans-serif;letter-spacing:-.015em}
+.lead {font-size:17px;margin:13px 0 16px}
+.ctas {gap:12px 22px}.ctas a {margin:0}.action {text-decoration:none}
+.plan {background:#15384e;padding:20px 23px}
+.plan h2 {font:600 17px "Segoe UI",sans-serif}
+.plan dl {display:flex;gap:10px 24px;flex-wrap:wrap}
+.plan dl>div {display:block;margin:0}
+.plan dt {font-size:14px}
+.plan dd {font:700 25px var(--mono);margin-top:2px;color:white}
+.plan #plan-result {font-size:16px;margin:12px 0 0;padding:9px 0 0}
+#plan-spares {margin:0;border:0;padding:0;color:#c3dce8}
+.plan strong {color:#ffce84}
+.panel {padding:21px 24px}
+.steps li {border:0;background:#edf5f8;border-top:3px solid #6292a5;padding:12px 13px}
+.steps li:last-child {border-color:var(--teal);background:#e4f4ef}
+.steps h3 {font-size:16px}
+.steps p {font-size:14px}
+.signal {display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,1.75fr);gap:16px 25px;margin:18px 0;padding:15px 19px;background:#14364c;color:white;border-radius:6px;align-items:center}
+.signal h3 {font-size:18px}.signal p {font-size:14px;color:#e0edf5;margin:4px 0 0}
+.signal a {color:#ffcf89}
+.signal-strip {display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.signal-strip button {text-align:center;text-decoration:none;color:white;display:grid;gap:5px;font:600 14px var(--mono);padding:0;min-width:0}
+.signal-strip b {display:block;border-radius:3px;padding:10px 0}
+.signal-strip button:hover b {outline:2px solid white}
+.signal-strip button:focus-visible {outline:2px solid white}
+.lab {font:15px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.lab .panel {padding:0}
+.lab .panel.pad {padding:20px}
+.lab .row,.lab .bar {gap:9px}
+.lab .tools {padding:12px 15px}
+.lab button {text-decoration:none}
+.lab .heat td,.lab .heat th {vertical-align:middle;border:0;border-radius:0}
+.lab .heat button {min-height:34px}
+.lab .heat td:first-child button {color:var(--ink)}
+.lab .heat td.focus.selected button,.lab .heat tr.selected td:first-child button {color:white}
+.lab .policy th:first-child,.lab .policy td:first-child {position:sticky;left:0;background:var(--ice);z-index:1}
+.lab .policy td:first-child {background:white}
+.lab .time button {min-height:30px}
+.lab #detail {scroll-margin-top:14px}
+.lab #risk,.lab #planning,.lab #matrices {margin:0 0 25px}
+.lab .learn input {min-height:24px}
+.lab .learn .bar {display:flex}
+.lab .caption {color:#3b596e}
+.lab .tools b {margin-right:3px}
+.chapter {border-top:1px solid #aac6d4;margin:36px 0 10px;padding-top:20px}
+.chapter .eyebrow {margin:0}
+.action:focus-visible,button:focus-visible,.site a:focus-visible {outline:3px solid #d07a23}
+#case-detail .to-risk {display:block;background:var(--blue-light);font-weight:600;width:100%;padding:9px;font-size:15px}
+.proof {margin-top:16px}
+.lab .story {margin:14px 0 8px;padding:12px 14px;border-left:3px solid var(--teal);background:#eef6f8}
+.lab .story p {margin:3px 0 6px}
+.lab .story button {font:600 14px var(--mono);color:var(--teal)}
+#source,#model,#sortBy,#metric {min-width:155px}
+@media(max-width:960px){
+ .hero {grid-template-columns:1fr;gap:18px}
+ .lead,h1 {max-width:unset}
+ .signal {grid-template-columns:1fr}
+ .site-links {gap:13px}
+ .plan dl {gap:1em 3em}
+ .site .brand {font-size:14px}
+}
+@media(max-width:780px){
+ html {scroll-padding-top:94px}
+ main {padding:20px 0}
+ .site-inner {gap:7px;padding:9px 0;display:block}
+ .site-links {font-size:14px;gap:0;justify-content:space-between;margin-top:6px}
+ .site-links a:last-child {display:none}
+ .ctas a:last-child {display:none}
+ .ctas {gap:8px 14px;font-size:15px}
+ .panel,.lab .panel.pad {padding:13px}
+ .plan {padding:15px}
+ .signal {padding:12px 10px}
+ .signal-strip {gap:2px}.signal-strip button {font-size:clamp(10px,2.7vw,13px)}
+ .lab .tools {padding:9px 8px}
+ .lab .tools .row {gap:6px;display:flex;justify-content:space-between}
+ .lab .tools b {font-size:13px;margin:0}
+ .lab #model,.lab #sortBy {min-width:0;max-width:46%}
+ .lab input#query {width:72px}
+ .lab .heat button {min-height:36px}
+ .lab .policy td,.lab .policy th {padding:5px}
+ .plan dd {font-size:22px}
+ .plan dl {gap:17px}
+ .lab .policy {font-size:13px}
+ .lab .policy button {font-size:12px}
+ .lab #map {overscroll-behavior:auto}
+}
   </style>
 </head>
-<body>
+<body id="top">
+<nav class="site" aria-label="Fleet demo"><div class="site-inner">
+ <a class="brand" href="#top"><span class="blades" aria-hidden="true"></span>FLEET INSPECTION / FD001</a>
+ <div class="site-links">
+   <a href="#how-it-works">Engine 056</a><a href="#inspection-queue">Orders</a>
+   <a href="#risk">Risk map</a><a href="#planning">Schedule</a>
+   <a href="#matrices">Validation</a><a href="https://github.com/rockyzl/civilian-fleet-inspection-triage">GitHub ↗</a>
+ </div>
+</div></nav>
 <main>
   <header class="hero">
     <div>
-      <p class="context">Civilian Fleet Inspection Triage · simulated case study</p>
-      <h1>Decide which engines to inspect first</h1>
+      <p class="context">NASA C-MAPSS  /  simulated maintenance</p>
+      <h1>Which engines should we inspect first?</h1>
       <p class="lead" id="scenario">A maintenance planner has more engines to review than the team has time and spares for. This tool uses sensor readings to propose work orders that fit those limits.</p>
-      <a class="action" href="#how-it-works">Follow one engine</a>
-      <a class="read-more" href="#inspection-queue">Compare work orders</a>
+      <div class="ctas"><a class="action" href="#how-it-works">Follow engine 056</a>
+        <a class="read-more" href="#risk">Explore the risk map</a>
+        <a class="read-more" href="#planning">Replan service</a></div>
     </div>
     <aside class="plan" aria-labelledby="plan-heading">
-      <h2 id="plan-heading">Proposed inspection list</h2>
+      <h2 id="plan-heading">Single inspection plan</h2>
       <dl>
         <div><dt>engines selected</dt><dd id="plan-visits"></dd></div>
         <div><dt>technician-hours used</dt><dd id="plan-hours"></dd></div>
@@ -193,7 +309,7 @@
   <noscript><p>This demo needs JavaScript to switch plans and open work orders. Read the <a href="https://github.com/rockyzl/civilian-fleet-inspection-triage/blob/main/REPORT.md">measured results</a> for the plan comparisons.</p></noscript>
 
   <section class="panel" id="how-it-works" aria-labelledby="steps-heading">
-    <h2 id="steps-heading">How an engine gets on the inspection list</h2>
+    <h2 id="steps-heading">From sensor readings to one work order</h2>
     <p id="walkthrough-title">Follow one simulated engine through the four steps.</p>
     <ol class="steps" role="list">
       <li>
@@ -203,7 +319,7 @@
       </li>
       <li>
         <h3><span class="step-number" aria-hidden="true">2.</span>Estimate urgency</h3>
-        <p>One model estimates remaining life. A second estimates the chance of reaching failure within 30 cycles.</p>
+        <p>One model estimates remaining life. A classifier estimates the chance of failure within 30 cycles. Both use histogram gradient boosting.</p>
         <p class="example" id="example-prediction"></p>
       </li>
       <li>
@@ -217,6 +333,11 @@
         <p class="example" id="example-outcome"></p>
       </li>
     </ol>
+    <aside class="signal" aria-label="Forecast by deadline">
+      <div><h3>Can engine 056 wait ten cycles?</h3>
+      <p id="wait-text"></p><p>Select a deadline to inspect the forecast.</p></div>
+      <div id="signal-strip" class="signal-strip"></div>
+    </aside>
     <section class="lesson-panel" id="walkthrough-lessons" aria-labelledby="lesson-heading">
       <header>
         <h3 id="lesson-heading">Detailed walkthrough</h3>
@@ -274,7 +395,7 @@
         <p><strong>In service.</strong> <a href="https://www.lufthansa-technik.com/en/latam-opts-for-lufthansa-technik-s-digital-platform-aviatar-cecbda242cc7c47c">Lufthansa Technik describes how LATAM uses AVIATAR</a> to anticipate technical problems using aircraft and airline data. Its digital logbook connects crews with maintenance teams.</p>
         <p><strong>In this study.</strong> NASA C-MAPSS FD001 simulates one operating condition and one fault mode. The 30-cycle threshold, inspection hours, suppliers and parts are scenario assumptions. The planner reserves a part assigned to each job. It cannot diagnose which part failed. This experiment measures which cases make the list. It cannot establish failures prevented or money saved.</p>
         <p><strong>Beyond a single list.</strong> Suppose a part arrives in five cycles. Knowing the chance of failure by cycle 30 leaves the risk during that five-cycle wait unresolved. A <a href="https://repository.tudelft.nl/record/uuid%3Ad39f3c2f-1975-4497-9ee3-1cc04ae00e8f">turbofan maintenance study</a> uses a distribution of remaining life to plan replacements. A <a href="https://repository.tudelft.nl/record/uuid%3Ab980f739-a969-4f5a-983c-87d35ff661d6">rolling schedule</a> can also account for revised forecasts, available slots and the costs of changing plans.</p>
-        <p><strong>Scope.</strong> <a href="https://committee.iso.org/standard/88029.html">ISO 13381-1</a> describes the prognostics process. This independent educational prototype makes no claim of certification or operational validation.</p>
+        <p><strong>Scope.</strong> <a href="https://committee.iso.org/standard/88029.html">ISO 13381-1</a> describes the prognostics process. All results here come from an educational simulation. Real maintenance decisions require operational validation.</p>
       </details>
     </section>
   </section>
@@ -328,7 +449,16 @@
       <p id="service-checks"></p>
     </details>
   </section>
+  <div class="lab">
+    <div class="chapter"><p class="eyebrow">Forecasts / seven deadlines</p></div>
+    <section id="risk" aria-label="Risk heatmap"></section>
+    <div class="chapter"><p class="eyebrow">Separate fleet replay / three service windows</p></div>
+    <section id="planning" aria-label="Rolling work orders"></section>
+    <div class="chapter"><p class="eyebrow">Validation / engine-level splits</p></div>
+    <section id="matrices" aria-label="Model validation"></section>
+  </div>
   <footer>
+    <a href="#top">Back to the inspection plan ↑</a>
     <a href="https://catalog.data.gov/dataset/cmapss-jet-engine-simulated-data">NASA simulation data</a>
     <a href="https://github.com/rockyzl/civilian-fleet-inspection-triage/blob/main/REPORT.md">Measured results and limits</a>
     <a href="https://github.com/rockyzl/civilian-fleet-inspection-triage">Source code</a>
@@ -520,8 +650,7 @@ function setupLessons() {
   openLinkedPanel();
 }
 setupLessons();
-get('scenario').textContent = 'A maintenance planner has ' + total + ' simulated engines to review, ' + hours +
-  ' technician-hours and limited spares. The goal is to select as many engines as possible with 30 cycles or fewer left before simulated failure.';
+get('scenario').textContent = 'You have ' + hours + ' technician-hours and limited spare parts for ' + total + ' simulated engines. Pick the jobs most likely to catch a failure within the next 30 operating cycles.';
 get('plan-visits').textContent = constrained_risk.inspection_count + '/' + total;
 get('plan-hours').textContent = constrained_risk.inspection_hours + '/' + hours;
 const spares = Object.entries(protocol.simulated_part_caps).map(([part, cap]) =>
@@ -574,7 +703,10 @@ function showCase(c) {
   outcome.className = 'outcome';
   outcome.append(element('strong', 'Simulation outcome · revealed after planning'),
     element('p', data.truth[c.engine] + ' cycles actually remained in the test case.'));
-  panel.append(heading, fields, outcome);
+  const inspect = element('button', 'View risk by deadline →');
+  inspect.className='to-risk';
+  inspect.onclick=()=>exploreTest(+c.engine.split('-')[1],10);
+  panel.append(heading, fields, outcome,inspect);
 }
 
 let activeOrder = caseExample.work_order;
@@ -624,6 +756,10 @@ get('service-checks').textContent = services.postgresql
      services.neo4j.verified_unique_paths_after_replay + ' Neo4j paths',
      services.opensearch.checks.length + ' OpenSearch checks'].join(' · ')
   : 'Service verification is unavailable in this snapshot.';
+</script>
+<script type="application/json" id="forecast-data">__LAB_DATA__</script>
+<script>
+__DASHBOARD_JS__
 </script>
 </body>
 </html>

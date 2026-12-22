@@ -1,0 +1,11 @@
+{
+  "A.npz": "4f3e7b96d9bf90df36c39bbcf39642145c6e6154380358b2f683617d7acc93be",
+  "A_choice.json": "0c9eccac2453dc5add8bbf339a8e50bd56ba1ed1129c6dee5a6618ad2952c9ff",
+  "B.npz": "5cb87f6d20eafd14cfb90df87426ef21380029ccbf1a5e3533953d649e69a8c3",
+  "B_choice.json": "fec58f78a3a1d59c33c9a6546e7dee618a4e569c57ba688d2edf501404a0c758",
+  "official.npz": "445b43dea2ae9f17c7dac67913e982df98417a979d0cffd53d8635c85f7003da",
+  "official_choice.json": "4deedfd6d6bec7eccaa30e88c648a2e6d510318fc03b5ae1e065f46008699a5a",
+  "test80.npz": "8260f43cd460e7ef7b5d6317a33294caa947b9a3df63a0a56ca060ddde7bf257",
+  "training.npz": "67205bbfdbbd4a6f2a412b3ad855e91b6de36cd811e06a93927d0d46a30acb71",
+  "validation.npz": "a5e1a9c7f089f9338303137eb58191ae9baae7e14cf565d8de1a759eff68a814"
+}
