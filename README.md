@@ -4,7 +4,7 @@
 
 Start by opening a work order in the Demo. Then compare its queue with the queues produced by sorting by engine age or predicted risk.
 
-[Open the interactive demo](https://rockyzl.github.io/civilian-fleet-inspection-triage/)
+[Open the interactive demo](https://rockyzl.github.io/civilian-fleet-inspection-triage/) · [Detailed walkthrough in English](https://rockyzl.github.io/civilian-fleet-inspection-triage/#walkthrough-lessons) · [中文讲解](https://rockyzl.github.io/civilian-fleet-inspection-triage/?lang=zh#walkthrough-lessons)
 
 On 100 NASA C-MAPSS FD001 test engines, trailing sensor features reduced remaining-life mean absolute error from 31.10 to 20.92 simulation cycles versus cycle age alone. With a 56-hour planning budget, three policies captured 8, 13 and 14 of 25 urgent cases. The repository includes the case-level data needed to replay those comparisons.
 
@@ -44,3 +44,14 @@ The integration starts services, runs the same S3 event twice, compares the outp
 Open the demo and compare Constrained risk, Risk rank and Oldest first. Choose a work order and follow the part and supplier trail. In `planning.py`, change one part cap and rerun the benchmark with `--out .local/practice`. Check how many urgent cases the three policies capture under the same revised limits. The original published result stays available in `results/`.
 
 Read [the measured report](REPORT.md) for baseline performance, the allocation comparison and its limits. This independent portfolio prototype was implemented by Codex. The demonstration uses simulated equipment and resource records.
+
+## Replay the RF and XGBoost comparison
+
+Install the optional CPU version of XGBoost, then run the comparison against the fixed FD001 split.
+
+```bash
+uv pip install --python .venv/bin/python xgboost-cpu==3.1.3
+OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=2 .venv/bin/python compare_models.py
+```
+
+[Comparison data and queue choices](results/model-comparison/comparison.json) · [Engine-level predictions](results/model-comparison/predictions.csv)

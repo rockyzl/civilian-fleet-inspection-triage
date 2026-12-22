@@ -1,0 +1,518 @@
+{
+  "mae_pairwise_intervals": {
+    "RF minus HGB": {
+      "mae_difference_cycles": -1.9803,
+      "paired_bootstrap_95_percent": [
+        -3.7576,
+        -0.281
+      ]
+    },
+    "XGBoost minus HGB": {
+      "mae_difference_cycles": -0.5874,
+      "paired_bootstrap_95_percent": [
+        -2.1393,
+        0.9121
+      ]
+    },
+    "XGBoost minus RF": {
+      "mae_difference_cycles": 1.3929,
+      "paired_bootstrap_95_percent": [
+        -0.2878,
+        3.1845
+      ]
+    }
+  },
+  "metrics": {
+    "HGB": {
+      "average_precision": 0.92472,
+      "bias_cycles": 11.5666,
+      "brier": 0.08321,
+      "fit_seconds": 0.364,
+      "mae_cycles": 20.9197,
+      "plans": {
+        "constrained_risk": {
+          "engines": [
+            "FD001-020",
+            "FD001-024",
+            "FD001-031",
+            "FD001-034",
+            "FD001-035",
+            "FD001-036",
+            "FD001-040",
+            "FD001-042",
+            "FD001-056",
+            "FD001-066",
+            "FD001-076",
+            "FD001-081",
+            "FD001-082",
+            "FD001-091",
+            "FD001-092"
+          ],
+          "expected_urgent_cases": 14.396641,
+          "inspection_count": 15,
+          "inspection_hours": 56,
+          "observed_urgent_captured": 14,
+          "parts_used": {
+            "P-A": 7,
+            "P-B": 6,
+            "P-C": 2
+          },
+          "urgent_cases": [
+            "FD001-020",
+            "FD001-024",
+            "FD001-031",
+            "FD001-034",
+            "FD001-035",
+            "FD001-036",
+            "FD001-040",
+            "FD001-042",
+            "FD001-056",
+            "FD001-066",
+            "FD001-076",
+            "FD001-081",
+            "FD001-082",
+            "FD001-092"
+          ]
+        },
+        "oldest_first": {
+          "engines": [
+            "FD001-049",
+            "FD001-093",
+            "FD001-091",
+            "FD001-062",
+            "FD001-012",
+            "FD001-081",
+            "FD001-076",
+            "FD001-034",
+            "FD001-035",
+            "FD001-100",
+            "FD001-031",
+            "FD001-013",
+            "FD001-010",
+            "FD001-024"
+          ],
+          "expected_urgent_cases": 8.942736,
+          "inspection_count": 14,
+          "inspection_hours": 55,
+          "observed_urgent_captured": 8,
+          "parts_used": {
+            "P-A": 6,
+            "P-B": 5,
+            "P-C": 3
+          },
+          "urgent_cases": [
+            "FD001-024",
+            "FD001-031",
+            "FD001-034",
+            "FD001-035",
+            "FD001-049",
+            "FD001-076",
+            "FD001-081",
+            "FD001-100"
+          ]
+        },
+        "risk_rank": {
+          "engines": [
+            "FD001-056",
+            "FD001-076",
+            "FD001-034",
+            "FD001-035",
+            "FD001-082",
+            "FD001-068",
+            "FD001-031",
+            "FD001-081",
+            "FD001-049",
+            "FD001-066",
+            "FD001-092",
+            "FD001-100",
+            "FD001-024"
+          ],
+          "expected_urgent_cases": 12.946217,
+          "inspection_count": 13,
+          "inspection_hours": 56,
+          "observed_urgent_captured": 13,
+          "parts_used": {
+            "P-A": 5,
+            "P-B": 6,
+            "P-C": 2
+          },
+          "urgent_cases": [
+            "FD001-024",
+            "FD001-031",
+            "FD001-034",
+            "FD001-035",
+            "FD001-049",
+            "FD001-056",
+            "FD001-066",
+            "FD001-068",
+            "FD001-076",
+            "FD001-081",
+            "FD001-082",
+            "FD001-092",
+            "FD001-100"
+          ]
+        }
+      },
+      "risk_at_least_90_percent": {
+        "n": 18,
+        "observed_urgent": 16
+      },
+      "rmse_cycles": 28.2581,
+      "roc_auc": 0.9744,
+      "rul_slices": {
+        "0\u201330 cycles": {
+          "bias_cycles": 5.2726,
+          "mae_cycles": 10.1831,
+          "n": 25
+        },
+        "31\u201379 cycles": {
+          "bias_cycles": 12.3826,
+          "mae_cycles": 18.8224,
+          "n": 20
+        },
+        "80+ cycles": {
+          "bias_cycles": 14.1307,
+          "mae_cycles": 26.5627,
+          "n": 55
+        }
+      }
+    },
+    "RF": {
+      "average_precision": 0.91519,
+      "bias_cycles": 10.33,
+      "brier": 0.06244,
+      "fit_seconds": 7.026,
+      "mae_cycles": 18.9394,
+      "plans": {
+        "constrained_risk": {
+          "engines": [
+            "FD001-020",
+            "FD001-024",
+            "FD001-031",
+            "FD001-034",
+            "FD001-035",
+            "FD001-036",
+            "FD001-040",
+            "FD001-042",
+            "FD001-049",
+            "FD001-066",
+            "FD001-068",
+            "FD001-076",
+            "FD001-081",
+            "FD001-091",
+            "FD001-100"
+          ],
+          "expected_urgent_cases": 13.529971,
+          "inspection_count": 15,
+          "inspection_hours": 56,
+          "observed_urgent_captured": 14,
+          "parts_used": {
+            "P-A": 8,
+            "P-B": 4,
+            "P-C": 3
+          },
+          "urgent_cases": [
+            "FD001-020",
+            "FD001-024",
+            "FD001-031",
+            "FD001-034",
+            "FD001-035",
+            "FD001-036",
+            "FD001-040",
+            "FD001-042",
+            "FD001-049",
+            "FD001-066",
+            "FD001-068",
+            "FD001-076",
+            "FD001-081",
+            "FD001-100"
+          ]
+        },
+        "oldest_first": {
+          "engines": [
+            "FD001-049",
+            "FD001-093",
+            "FD001-091",
+            "FD001-062",
+            "FD001-012",
+            "FD001-081",
+            "FD001-076",
+            "FD001-034",
+            "FD001-035",
+            "FD001-100",
+            "FD001-031",
+            "FD001-013",
+            "FD001-010",
+            "FD001-024"
+          ],
+          "expected_urgent_cases": 8.783834,
+          "inspection_count": 14,
+          "inspection_hours": 55,
+          "observed_urgent_captured": 8,
+          "parts_used": {
+            "P-A": 6,
+            "P-B": 5,
+            "P-C": 3
+          },
+          "urgent_cases": [
+            "FD001-024",
+            "FD001-031",
+            "FD001-034",
+            "FD001-035",
+            "FD001-049",
+            "FD001-076",
+            "FD001-081",
+            "FD001-100"
+          ]
+        },
+        "risk_rank": {
+          "engines": [
+            "FD001-031",
+            "FD001-068",
+            "FD001-076",
+            "FD001-081",
+            "FD001-035",
+            "FD001-034",
+            "FD001-091",
+            "FD001-066",
+            "FD001-049",
+            "FD001-082",
+            "FD001-056",
+            "FD001-100",
+            "FD001-020"
+          ],
+          "expected_urgent_cases": 12.417804,
+          "inspection_count": 13,
+          "inspection_hours": 56,
+          "observed_urgent_captured": 12,
+          "parts_used": {
+            "P-A": 5,
+            "P-B": 6,
+            "P-C": 2
+          },
+          "urgent_cases": [
+            "FD001-020",
+            "FD001-031",
+            "FD001-034",
+            "FD001-035",
+            "FD001-049",
+            "FD001-056",
+            "FD001-066",
+            "FD001-068",
+            "FD001-076",
+            "FD001-081",
+            "FD001-082",
+            "FD001-100"
+          ]
+        }
+      },
+      "risk_at_least_90_percent": {
+        "n": 12,
+        "observed_urgent": 11
+      },
+      "rmse_cycles": 26.8913,
+      "roc_auc": 0.97547,
+      "rul_slices": {
+        "0\u201330 cycles": {
+          "bias_cycles": 8.163,
+          "mae_cycles": 8.6826,
+          "n": 25
+        },
+        "31\u201379 cycles": {
+          "bias_cycles": 13.2756,
+          "mae_cycles": 17.7792,
+          "n": 20
+        },
+        "80+ cycles": {
+          "bias_cycles": 10.244,
+          "mae_cycles": 24.0235,
+          "n": 55
+        }
+      }
+    },
+    "XGBoost": {
+      "average_precision": 0.9284,
+      "bias_cycles": 12.1228,
+      "brier": 0.07699,
+      "fit_seconds": 0.149,
+      "mae_cycles": 20.3324,
+      "plans": {
+        "constrained_risk": {
+          "engines": [
+            "FD001-020",
+            "FD001-024",
+            "FD001-031",
+            "FD001-034",
+            "FD001-035",
+            "FD001-036",
+            "FD001-042",
+            "FD001-066",
+            "FD001-076",
+            "FD001-077",
+            "FD001-081",
+            "FD001-082",
+            "FD001-091",
+            "FD001-092",
+            "FD001-100"
+          ],
+          "expected_urgent_cases": 14.128505,
+          "inspection_count": 15,
+          "inspection_hours": 56,
+          "observed_urgent_captured": 13,
+          "parts_used": {
+            "P-A": 8,
+            "P-B": 5,
+            "P-C": 2
+          },
+          "urgent_cases": [
+            "FD001-020",
+            "FD001-024",
+            "FD001-031",
+            "FD001-034",
+            "FD001-035",
+            "FD001-036",
+            "FD001-042",
+            "FD001-066",
+            "FD001-076",
+            "FD001-081",
+            "FD001-082",
+            "FD001-092",
+            "FD001-100"
+          ]
+        },
+        "oldest_first": {
+          "engines": [
+            "FD001-049",
+            "FD001-093",
+            "FD001-091",
+            "FD001-062",
+            "FD001-012",
+            "FD001-081",
+            "FD001-076",
+            "FD001-034",
+            "FD001-035",
+            "FD001-100",
+            "FD001-031",
+            "FD001-013",
+            "FD001-010",
+            "FD001-024"
+          ],
+          "expected_urgent_cases": 8.75369,
+          "inspection_count": 14,
+          "inspection_hours": 55,
+          "observed_urgent_captured": 8,
+          "parts_used": {
+            "P-A": 6,
+            "P-B": 5,
+            "P-C": 3
+          },
+          "urgent_cases": [
+            "FD001-024",
+            "FD001-031",
+            "FD001-034",
+            "FD001-035",
+            "FD001-049",
+            "FD001-076",
+            "FD001-081",
+            "FD001-100"
+          ]
+        },
+        "risk_rank": {
+          "engines": [
+            "FD001-076",
+            "FD001-034",
+            "FD001-082",
+            "FD001-056",
+            "FD001-031",
+            "FD001-068",
+            "FD001-066",
+            "FD001-049",
+            "FD001-035",
+            "FD001-081",
+            "FD001-092",
+            "FD001-100",
+            "FD001-024"
+          ],
+          "expected_urgent_cases": 12.890785,
+          "inspection_count": 13,
+          "inspection_hours": 56,
+          "observed_urgent_captured": 13,
+          "parts_used": {
+            "P-A": 5,
+            "P-B": 6,
+            "P-C": 2
+          },
+          "urgent_cases": [
+            "FD001-024",
+            "FD001-031",
+            "FD001-034",
+            "FD001-035",
+            "FD001-049",
+            "FD001-056",
+            "FD001-066",
+            "FD001-068",
+            "FD001-076",
+            "FD001-081",
+            "FD001-082",
+            "FD001-092",
+            "FD001-100"
+          ]
+        }
+      },
+      "risk_at_least_90_percent": {
+        "n": 16,
+        "observed_urgent": 16
+      },
+      "rmse_cycles": 27.7903,
+      "roc_auc": 0.97387,
+      "rul_slices": {
+        "0\u201330 cycles": {
+          "bias_cycles": 6.9461,
+          "mae_cycles": 10.3225,
+          "n": 25
+        },
+        "31\u201379 cycles": {
+          "bias_cycles": 12.5227,
+          "mae_cycles": 17.9007,
+          "n": 20
+        },
+        "80+ cycles": {
+          "bias_cycles": 14.3304,
+          "mae_cycles": 25.7665,
+          "n": 55
+        }
+      }
+    }
+  },
+  "protocol": {
+    "RF_parameters": {
+      "max_features": 0.8,
+      "min_samples_leaf": 3,
+      "n_estimators": 300,
+      "n_jobs": 4,
+      "random_state": 17
+    },
+    "XGBoost_parameters": {
+      "classification_trees": 140,
+      "device": "cpu",
+      "learning_rate": 0.1,
+      "max_depth": 4,
+      "min_child_weight": 5,
+      "n_jobs": 4,
+      "random_state": 17,
+      "reg_lambda": 1.0,
+      "regression_trees": 180,
+      "tree_method": "hist"
+    },
+    "feature_count": 31,
+    "scikit_learn": "1.6.1",
+    "seed": 17,
+    "test_engines": 100,
+    "train_engines": 100,
+    "train_snapshots": 4163,
+    "tuning": "Fixed configurations, no search or held-out tuning",
+    "urgency_cycles": 30,
+    "urgent_cases": 25,
+    "xgboost": "3.1.3"
+  }
+}

@@ -91,6 +91,55 @@ def regressor(x, y):
     ).fit(x, y)
 
 
+def classification_trace(model, train_inputs, train_urgent, example_inputs):
+    """Reconstruct the first leaf and the boosting score for the walkthrough."""
+    initial_p = float(train_urgent.mean())
+    initial_score = float(np.log(initial_p / (1 - initial_p)))
+    stages = [float(score.item()) for score in model.staged_decision_function(example_inputs)]
+    first_adjustment = stages[0] - initial_score
+
+    # The walkthrough uses the numeric splits from the pinned scikit-learn release.
+    nodes = model._predictors[0][0].nodes
+    at_leaf = np.ones(len(train_inputs), dtype=bool)
+    branches = []
+    node = 0
+    while not nodes[node]["is_leaf"]:
+        split = nodes[node]
+        feature = train_inputs.columns[split["feature_idx"]]
+        limit = float(split["num_threshold"])
+        value = float(example_inputs[feature].iloc[0])
+        missing_left = bool(split["missing_go_to_left"])
+        goes_left = missing_left if np.isnan(value) else value <= limit
+        train_left = np.where(train_inputs[feature].isna(), missing_left, train_inputs[feature] <= limit)
+        at_leaf &= train_left if goes_left else ~train_left
+        branches.append({
+            "feature": feature,
+            "value": round(value, 6),
+            "threshold": round(limit, 6),
+            "branch": "left" if goes_left else "right",
+        })
+        node = int(split["left"] if goes_left else split["right"])
+
+    leaf_count = int(at_leaf.sum())
+    leaf_urgent = int(train_urgent[at_leaf].sum())
+    expected_urgent = leaf_count * initial_p
+    curvature = leaf_count * initial_p * (1 - initial_p)
+    reconstructed = model.learning_rate * (leaf_urgent - expected_urgent) / (curvature + model.l2_regularization)
+    assert leaf_count == nodes[node]["count"] and np.isclose(reconstructed, first_adjustment)
+    return {
+        "initial_probability": round(initial_p, 10),
+        "initial_score": round(initial_score, 8),
+        "training_urgent": int(train_urgent.sum()),
+        "first_adjustment": round(first_adjustment, 8),
+        "remaining_adjustments": round(stages[-1] - stages[0], 8),
+        "first_leaf": {
+            "branches": branches, "count": leaf_count, "urgent": leaf_urgent,
+            "expected_urgent": round(expected_urgent, 6), "curvature": round(curvature, 6),
+            "learning_rate": model.learning_rate, "regularization": model.l2_regularization,
+        },
+    }
+
+
 def scores(y, life, risk):
     urgent = y <= URGENT
     return {
@@ -183,6 +232,9 @@ def run(path, out):
             "regression_adjustment": round(example_life - life_intercept, 8),
             "classification_trees": sensor_risk_model.n_iter_,
             "classification_log_odds": round(float(sensor_risk_model.decision_function(example_features)[0]), 8),
+            "classification_trace": classification_trace(
+                sensor_risk_model, tr.loc[sparse, cols], y.loc[sparse].le(URGENT), example_features,
+            ),
         },
     }
 

@@ -2,6 +2,35 @@
   "engine": "FD001-056",
   "model_calculation": {
     "classification_log_odds": 8.16600244,
+    "classification_trace": {
+      "first_adjustment": 0.57231458,
+      "first_leaf": {
+        "branches": [
+          {
+            "branch": "right",
+            "feature": "s11_mean",
+            "threshold": 47.781667,
+            "value": 47.96
+          },
+          {
+            "branch": "right",
+            "feature": "s15_mean",
+            "threshold": 8.4868,
+            "value": 8.495292
+          }
+        ],
+        "count": 438,
+        "curvature": 61.264913,
+        "expected_urgent": 73.648811,
+        "learning_rate": 0.1,
+        "regularization": 1.0,
+        "urgent": 430
+      },
+      "initial_probability": 0.1681479702,
+      "initial_score": -1.59881021,
+      "remaining_adjustments": 9.19249807,
+      "training_urgent": 700
+    },
     "classification_trees": 140,
     "regression_adjustment": -96.72521467,
     "regression_start": 104.88205621,
